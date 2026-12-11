@@ -948,11 +948,13 @@ p {
 }
 
 .method-steps {
-  margin: 6px 0 0;
-  padding-left: 24px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: 21px;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .explain-actions {

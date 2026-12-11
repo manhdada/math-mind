@@ -334,13 +334,13 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
                     {vi.explain.title}: {method.title}
                     {q.methods.length > 1 && <span className="method-count">{vi.explain.method(methodIdx + 1, q.methods.length)}</span>}
                   </div>
-                  <ol className="method-steps">
+                  <div className="method-steps">
                     {method.steps.map((s, i) => (
-                      <motion.li key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 * i }}>
+                      <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 * i }}>
                         {s}
-                      </motion.li>
+                      </motion.p>
                     ))}
-                  </ol>
+                  </div>
                 </motion.div>
               </AnimatePresence>
               <div className="explain-actions">
