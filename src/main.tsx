@@ -14,9 +14,21 @@ import { GameProvider } from './state/GameContext'
 void navigator.storage?.persist?.().catch(() => {})
 
 // Đăng ký service worker để chơi ngoại tuyến (bỏ qua êm nếu môi trường không cho phép).
+// Khi có bản mới, service worker mới tiếp quản và trang tự tải lại một lần để hiện bản mới.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller
+  let reloaded = false
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) {
+      reloaded = true
+      window.location.reload()
+    }
+  })
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {})
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => reg.update())
+      .catch(() => {})
   })
 }
 
