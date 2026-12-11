@@ -913,15 +913,37 @@ p {
 }
 
 /* Giải thích */
+/* Phần giải thích nổi lên từ đáy màn hình, đè lên bàn phím thay vì đẩy trang dài ra. */
 .explain-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  max-width: 520px;
+  max-height: min(62dvh, 560px);
+  margin: 0 auto;
   background: #fff;
-  border-radius: 26px 26px 22px 22px;
-  padding: 14px;
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+  border-radius: 26px 26px 0 0;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
   display: flex;
   flex-direction: column;
   gap: 10px;
   border-top: 6px solid var(--good);
+}
+
+/* Lời giải dài thì cuộn bên trong, hai nút bấm luôn nằm ở đáy. */
+.explain-sheet .method {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.explain-sheet .explain-result,
+.explain-sheet .explain-actions {
+  flex-shrink: 0;
 }
 
 .explain-reveal {
