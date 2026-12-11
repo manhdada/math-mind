@@ -11,7 +11,14 @@ import App from './App.tsx'
 import { GameProvider } from './state/GameContext'
 
 // Xin trình duyệt giữ dữ liệu lâu dài (tránh bị xóa khi thiếu dung lượng).
-void navigator.storage?.persist?.()
+void navigator.storage?.persist?.().catch(() => {})
+
+// Đăng ký service worker để chơi ngoại tuyến (bỏ qua êm nếu môi trường không cho phép).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {})
+  })
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
