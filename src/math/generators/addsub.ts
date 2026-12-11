@@ -3,10 +3,9 @@ import { vi } from '../../content/vi-content'
 import { expr } from '../format'
 import { int, pick, shuffle } from '../rng'
 import type { Comparison, Difficulty, Method, Question, Rng } from '../types'
-import { BLANK, build, coin, compareKeypad, type Generator, m, numeric, operatorKeypad, tokens } from './common'
+import { BLANK, build, coin, compareKeypad, type Generator, numeric, operatorKeypad, tokens } from './common'
 
-const S = vi.steps
-const M = vi.methods
+const X = vi.sol
 const H = vi.hints
 const skill = 'addsub' as const
 
@@ -17,107 +16,83 @@ function addMethods(a: number, b: number): Method[] {
   const sum = a + b
   const out: Method[] = []
   if (a < 10 && b < 10) {
-    const big = Math.max(a, b)
-    const small = Math.min(a, b)
     if (sum > 10) {
-      out.push(m(M.makeTen, S.split(b, 10 - a, b - (10 - a)), expr(a, '+', 10 - a, '=', 10), expr(10, '+', b - (10 - a), '=', sum)))
-      out.push(m(M.makeTenOther, S.split(a, 10 - b, a - (10 - b)), expr(b, '+', 10 - b, '=', 10), expr(10, '+', a - (10 - b), '=', sum)))
+      // Gom số lớn hơn cho tròn 10 trước (dễ hơn), cách 2 gom số kia.
+      const [p, q] = a >= b ? [a, b] : [b, a]
+      out.push(X.makeTen(p, q), X.makeTen(q, p))
     } else {
-      const list = Array.from({ length: small }, (_, i) => big + i + 1)
-      out.push(m(M.countOn, `${big} → ${S.countList(list)}`, expr(a, '+', b, '=', sum)))
-      if (a !== b) out.push(m(M.swap, expr(a, '+', b, '=', b, '+', a), expr(b, '+', a, '=', sum)))
-      else out.push(m(M.thinkSub, expr(sum, '−', a, '=', b), S.so(expr(a, '+', b, '=', sum))))
+      out.push(X.countOn(a, b))
+      if (a === b) out.push(X.doubles(a))
+      else if (sum === 10) out.push(X.friendsOfTen(Math.min(a, b)))
+      else out.push(a < b ? X.swap(a, b) : X.swap(b, a))
     }
     return out
   }
-  // Ít nhất một số có hai chữ số.
+  // Ít nhất một số có hai chữ số; x là số lớn hơn.
   const [x, y] = a >= b ? [a, b] : [b, a]
-  const x1 = Math.floor(x / 10) * 10
   const x0 = x % 10
-  const y1 = Math.floor(y / 10) * 10
   const y0 = y % 10
   if (y < 10) {
     if (x0 + y < 10) {
-      if (x0 > 0) out.push(m(M.onesFirst, S.split(x, x1, x0), expr(x0, '+', y, '=', x0 + y), expr(x1, '+', x0 + y, '=', sum)))
-      else out.push(m(M.onesFirst, S.split(sum, x, y), expr(x, '+', y, '=', sum)))
-      if (y <= 5) {
-        const list = Array.from({ length: y }, (_, i) => x + i + 1)
-        out.push(m(M.countOn, `${x} → ${S.countList(list)}`, expr(x, '+', y, '=', sum)))
-      }
+      out.push(X.onesFirst(x, y))
+      if (y <= 5) out.push(X.countOn(x, y))
     } else {
-      const need = 10 - x0
-      out.push(m(M.makeTen, S.split(y, need, y - need), expr(x, '+', need, '=', x + need), expr(x + need, '+', y - need, '=', sum)))
+      out.push(X.makeTen(x, y))
     }
   } else if (x0 === 0 && y0 === 0) {
-    out.push(m(M.tensCount, S.tensAdd(x / 10, y / 10), expr(x, '+', y, '=', sum)))
+    out.push(X.tensCount(x, y, '+'))
   } else {
-    if (y0 > 0) out.push(m(M.tensFirst, S.split(y, y1, y0), expr(x, '+', y1, '=', x + y1), expr(x + y1, '+', y0, '=', sum)))
-    else out.push(m(M.tensFirst, expr(x, '+', y, '=', sum)))
-    if (x0 > 0 && y0 > 0) {
-      out.push(
-        m(M.splitBoth, expr(x1, '+', y1, '=', x1 + y1), expr(x0, '+', y0, '=', x0 + y0), expr(x1 + y1, '+', x0 + y0, '=', sum)),
-      )
-    }
+    out.push(X.tensFirst(x, y))
+    if (x0 > 0 && y0 > 0) out.push(X.splitBoth(x, y))
   }
-  if (x0 >= 6) {
-    const r = x1 + 10
-    const d = r - x
-    out.push(m(M.roundAdjust, S.round(x, r), expr(r, '+', y, '=', r + y), S.takeBack(d), expr(r + y, '−', d, '=', sum)))
-  } else if (y0 >= 6 && y > 10) {
-    const r = y1 + 10
-    const d = r - y
-    out.push(m(M.roundAdjust, S.round(y, r), expr(x, '+', r, '=', x + r), S.takeBack(d), expr(x + r, '−', d, '=', sum)))
-  }
-  if (out.length < 2) out.push(m(M.swap, expr(a, '+', b, '=', b, '+', a), expr(b, '+', a, '=', sum)))
+  // Khi gợi ý bảo "làm tròn", đưa cách làm tròn lên đầu cho khớp với gợi ý.
+  if (y >= 10 && x0 >= 7) out.unshift(X.roundAddAdjust(x, y))
+  else if (y > 10 && y0 >= 7) out.unshift(X.roundAddAdjust(y, x))
+  else if (x0 >= 6) out.push(X.roundAddAdjust(x, y))
+  else if (y0 >= 6 && y > 10) out.push(X.roundAddAdjust(y, x))
+  if (out.length < 2) out.push(X.tensFirst(y, x))
   return out
 }
 
 /** Các cách giải cho a − b (0 ≤ b ≤ a ≤ 100). */
 function subMethods(a: number, b: number): Method[] {
-  const r = a - b
   const out: Method[] = []
   const a0 = a % 10
   const b0 = b % 10
   const b1 = b - b0
-  if (b < 10 && a > 10 && b > a0 && a0 > 0) {
-    // Trừ qua 10, ví dụ 15 − 8
-    out.push(m(M.throughTen, S.split(b, a0, b - a0), expr(a, '−', a0, '=', a - a0), expr(a - a0, '−', (b - a0), '=', r)))
-  } else if (b < 10 && a >= 10 && b <= a0) {
-    const a1 = a - a0
-    out.push(m(M.onesSub, S.split(a, a1, a0), expr(a0, '−', b, '=', a0 - b), expr(a1, '+', a0 - b, '=', r)))
-  } else if (a0 === 0 && b0 === 0 && b > 0) {
-    out.push(m(M.tensCount, S.tensSub(a / 10, b / 10), expr(a, '−', b, '=', r)))
-  } else if (b1 > 0 && b0 === 0 && a0 > 0) {
-    const a1 = a - a0
-    out.push(m(M.tensFirstSub, S.split(a, a1, a0), expr(a1, '−', b, '=', a1 - b), expr(a1 - b, '+', a0, '=', r)))
-  } else if (b1 > 0 && b0 > 0) {
-    out.push(m(M.tensFirstSub, S.split(b, b1, b0), expr(a, '−', b1, '=', a - b1), expr(a - b1, '−', b0, '=', r)))
-  } else if (b <= 5) {
-    const list = Array.from({ length: b }, (_, i) => a - i - 1)
-    out.push(m(M.countBack, `${a} → ${S.countList(list)}`, expr(a, '−', b, '=', r)))
-  } else {
-    out.push(m(M.direct, expr(a, '−', b, '=', r)))
-  }
+  if (b < 10 && a > 10 && b > a0 && a0 > 0) out.push(X.throughTen(a, b))
+  else if (b < 10 && a >= 10 && b <= a0) out.push(X.onesSub(a, b))
+  else if (a0 === 0 && b0 === 0 && b > 0) out.push(X.tensCount(a, b, '−'))
+  else if (b1 > 0 && b0 === 0 && a0 > 0) out.push(X.tensOnlySub(a, b))
+  else if (b1 > 0 && b0 > 0) out.push(X.tensFirstSub(a, b))
+  else if (b <= 5) out.push(X.countBack(a, b))
+  else if (a - b <= 5) out.push(X.countUp(a, b))
+  // Gợi ý bảo "làm tròn" thì cách làm tròn đứng đầu.
   if (b0 >= 6 && b > 10) {
-    const br = b1 + 10
-    const d = br - b
-    out.push(m(M.roundAdjust, S.round(b, br), expr(a, '−', br, '=', a - br), S.addBack(d), expr(a - br, '+', d, '=', r)))
-    out.push(m(M.addBoth, expr(a, '+', d, '=', a + d), expr(b, '+', d, '=', br), expr(a + d, '−', br, '=', r)))
+    out.unshift(X.roundSubAdjust(a, b))
+    out.push(X.addBoth(a, b))
   }
-  out.push(m(M.thinkAdd, expr(b, '+', '?', '=', a), expr(b, '+', r, '=', a), S.so(expr(a, '−', b, '=', r))))
+  if (b <= 5 && a - b <= 5 && a <= 10 && out.length < 2) out.push(X.countUp(a, b))
+  out.push(X.thinkAdd(a, b))
   return out
 }
 
 function hintForAdd(a: number, b: number): string {
-  if (a < 10 && b < 10) return a + b > 10 ? H.makeTen(a, 10 - a) : H.countOn(Math.max(a, b))
-  if (a % 10 >= 7) return H.roundUp(a, a - (a % 10) + 10)
-  if (b % 10 >= 7 && b > 10) return H.roundUp(b, b - (b % 10) + 10)
+  if (a < 10 && b < 10) return a + b > 10 ? H.makeTen(Math.max(a, b), 10 - Math.max(a, b)) : H.countOn(Math.max(a, b))
+  const [x, y] = a >= b ? [a, b] : [b, a]
+  if (y < 10 && (x % 10) + y >= 10) return H.makeTen(x, 10 - (x % 10))
+  if (y < 10 && x % 10 > 0) return H.onesOnly
+  if (x % 10 >= 7) return H.roundUp(x, x - (x % 10) + 10)
+  if (y % 10 >= 7 && y > 10) return H.roundUp(y, y - (y % 10) + 10)
   return H.tensThenOnes
 }
 
 function hintForSub(a: number, b: number): string {
   if (b < 10 && a > 10 && b > a % 10 && a % 10 > 0) return H.subThroughTen(a, a % 10)
-  if (b < 10) return H.countBack(a)
+  if (b % 10 >= 6 && b > 10) return H.roundUp(b, b - (b % 10) + 10)
+  if (b < 10 && a >= 10 && b <= a % 10) return H.onesOnly
+  if (b < 10 && b <= 5) return H.countBack(a)
+  if (a - b <= 5) return H.countUp(b, a)
   return H.tensThenOnes
 }
 
@@ -213,20 +188,13 @@ export const makeTarget: Generator = (rng, d) => {
   const ans = t - a
   const first = coin(rng)
   const equation = first ? tokens(BLANK, '+', a, '=', t) : tokens(a, '+', BLANK, '=', t)
-  const methods: Method[] = [m(M.thinkSub, expr(t, '−', a, '=', ans), S.so(expr(a, '+', ans, '=', t)))]
-  if (t === 10) {
-    methods.push(m(M.countOn, S.friendsOfTen(a, ans), expr(a, '+', ans, '=', 10)))
-  } else {
-    const next = a - (a % 10) + 10
-    if (a % 10 !== 0 && next < t) {
-      methods.push(
-        m(M.countOn, expr(a, '+', next - a, '=', next), expr(next, '+', t - next, '=', t), expr(next - a, '+', (t - next), '=', ans)),
-      )
-    } else {
-      methods.push(m(M.checkBack, expr(a, '+', ans, '=', t), S.so(`? = ${ans}`)))
-    }
-  }
-  return numeric(rng, { skill, type: 'make_target', difficulty: d, equation, hint: t === 100 ? H.target100 : H.target(t), methods }, ans)
+  const methods: Method[] = [X.targetSub(a, t)]
+  if (t === 10) methods.push(X.friendsOfTen(a))
+  else if (a % 10 !== 0 && a - (a % 10) + 10 < t) methods.push(X.targetSteps(a, t))
+  else methods.push(X.missingAddendCount(a, t))
+  const next = a - (a % 10) + 10
+  const hint = t > 20 && a % 10 !== 0 ? H.targetSteps(a, next) : H.target(a, t)
+  return numeric(rng, { skill, type: 'make_target', difficulty: d, equation, hint, methods }, ans)
 }
 
 // ---------- 4. Cộng nhiều số liên tiếp ----------
@@ -257,35 +225,16 @@ export const chainAdd: Generator = (rng, d) => {
     if (i > 0) eq.push('+')
     eq.push(n)
   })
-  const running: string[] = []
-  let acc = nums[0]
-  for (let i = 1; i < nums.length; i++) {
-    running.push(expr(acc, '+', nums[i], '=', acc + nums[i]))
-    acc += nums[i]
-  }
   const methods: Method[] = []
   if (pairs.length > 0) {
-    const steps = pairs.map(([p, q]) => expr(p, '+', q, '=', p + q))
     const rest = [...nums]
     for (const [p, q] of pairs) {
       rest.splice(rest.indexOf(p), 1)
       rest.splice(rest.indexOf(q), 1)
     }
-    const partial = pairs.map(([p, q]) => p + q)
-    const all = [...partial, ...rest]
-    steps.push(expr(...all.flatMap((n, i) => (i === 0 ? [n] : ['+', n])), '=', sum))
-    methods.push(m(M.groupTen, ...steps))
-    methods.push(m(M.leftToRight, ...running))
+    methods.push(X.groupPairs(pairs, rest, sum), X.leftToRight(nums))
   } else {
-    methods.push(m(M.leftToRight, ...running))
-    const sorted = [...nums].sort((p, q) => q - p)
-    const r2: string[] = []
-    let acc2 = sorted[0]
-    for (let i = 1; i < sorted.length; i++) {
-      r2.push(expr(acc2, '+', sorted[i], '=', acc2 + sorted[i]))
-      acc2 += sorted[i]
-    }
-    methods.push(m(M.bigFirst, ...r2))
+    methods.push(X.leftToRight(nums), X.bigFirst(nums))
   }
   const hint = d === 1 ? H.addAll : d === 2 ? H.pairTen : H.pairRound
   return numeric(rng, { skill, type: 'chain_add', difficulty: d, equation: tokens(...eq, '=', BLANK), hint, methods }, sum)
@@ -298,13 +247,8 @@ export const roundAdjust: Generator = (rng, d) => {
     const b = int(rng, 1, 7) * 10 + pick(rng, [8, 9])
     const a = int(rng, b + 3, 99)
     const br = b - (b % 10) + 10
-    const dlt = br - b
     const r = a - b
-    const methods = [
-      m(M.roundAdjust, S.round(b, br), expr(a, '−', br, '=', a - br), S.addBack(dlt), expr(a - br, '+', dlt, '=', r)),
-      m(M.addBoth, expr(a, '+', dlt, '=', a + dlt), expr(b, '+', dlt, '=', br), expr(a + dlt, '−', br, '=', r)),
-      m(M.thinkAdd, expr(b, '+', '?', '=', a), expr(b, '+', r, '=', a), S.so(expr(a, '−', b, '=', r))),
-    ]
+    const methods = [X.roundSubAdjust(a, b), X.addBoth(a, b), X.thinkAdd(a, b)]
     return numeric(rng, { skill, type: 'round_adjust', difficulty: d, equation: tokens(a, '−', b, '=', BLANK), hint: H.roundUp(b, br), methods }, r)
   }
   const a = d === 1 ? int(rng, 1, 8) * 10 + 9 : int(rng, 1, 7) * 10 + pick(rng, [8, 9])
@@ -317,12 +261,7 @@ export const roundAdjust: Generator = (rng, d) => {
   const dlt = ar - a
   if (b < dlt) return null
   const sum = a + b
-  const a1 = a - (a % 10)
-  const methods = [
-    m(M.roundAdjust, S.round(a, ar), expr(ar, '+', b, '=', ar + b), S.takeBack(dlt), expr(ar + b, '−', dlt, '=', sum)),
-    m(M.transfer, S.moveFrom(dlt, b, a), expr(a, '+', b, '=', ar, '+', b - dlt), expr(ar, '+', b - dlt, '=', sum)),
-    m(M.splitTens, S.split(a, a1, a % 10), expr(a1, '+', b, '=', a1 + b), expr(a1 + b, '+', a % 10, '=', sum)),
-  ]
+  const methods = [X.roundAddAdjust(a, b), X.transfer(a, b), X.splitTens(a, b)]
   const [x, y] = coin(rng) ? [a, b] : [b, a]
   return numeric(rng, { skill, type: 'round_adjust', difficulty: d, equation: tokens(x, '+', y, '=', BLANK), hint: H.roundUp(a, ar), methods }, sum)
 }
@@ -336,11 +275,7 @@ export const missingNumber: Generator = (rng, d) => {
     const b = add ? int(rng, 2, Math.min(39, 99 - a, a)) : int(rng, 2, a - 1)
     const c = add ? a + b : a - b
     const op = add ? '+' : '−'
-    const tries = [expr(a, '+', b, '=', a + b), expr(a, '−', b, '=', a - b)]
-    const methods = [
-      m(M.sizeCheck, add ? expr(c, '>', a) : expr(c, '<', a), add ? S.biggerSo : S.smallerSo, expr(a, op, b, '=', c)),
-      m(M.compareOps, ...tries, S.opIs(op)),
-    ]
+    const methods = [X.opBySize(a, b, c, op), X.opTryEach(a, b, op)]
     return build({
       skill,
       type: 'missing_number',
@@ -368,26 +303,26 @@ export const missingNumber: Generator = (rng, d) => {
     case 0: // a + ? = c
       equation = tokens(a, '+', BLANK, '=', c)
       ans = b
-      methods = [m(M.thinkSub, expr(c, '−', a, '=', b)), m(M.checkBack, expr(a, '+', b, '=', c), S.so(`? = ${b}`))]
-      hint = H.inverseAdd
+      methods = [X.missingAddend(a, c), X.missingAddendCount(a, c)]
+      hint = H.missingAddend(c, a)
       break
     case 1: // ? + b = c
       equation = tokens(BLANK, '+', b, '=', c)
       ans = a
-      methods = [m(M.thinkSub, expr(c, '−', b, '=', a)), m(M.checkBack, expr(a, '+', b, '=', c), S.so(`? = ${a}`))]
-      hint = H.inverseAdd
+      methods = [X.missingAddend(b, c), X.missingAddendCount(b, c)]
+      hint = H.missingAddend(c, b)
       break
     case 2: // c − ? = a
       equation = tokens(c, '−', BLANK, '=', a)
       ans = b
-      methods = [m(M.thinkSub, expr(c, '−', a, '=', b)), m(M.thinkAdd, expr(a, '+', '?', '=', c), expr(a, '+', b, '=', c))]
-      hint = H.inverseSub
+      methods = [X.missingSubtrahend(c, a), X.missingSubtrahendAdd(c, a)]
+      hint = H.missingSubtrahend(c, a)
       break
     default: // ? − b = a
       equation = tokens(BLANK, '−', b, '=', a)
       ans = c
-      methods = [m(M.thinkAdd, expr(a, '+', b, '=', c)), m(M.checkBack, expr(c, '−', b, '=', a), S.so(`? = ${c}`))]
-      hint = H.inverseSub
+      methods = [X.missingMinuend(b, a), X.missingMinuendCheck(b, a)]
+      hint = H.missingMinuend(a, b)
   }
   return numeric(rng, { skill, type: 'missing_number', difficulty: d, equation, hint, methods }, ans)
 }
@@ -413,10 +348,7 @@ export const compareWays: Generator = (rng, d) => {
     const c = cmp(lv, rv)
     L = coin(rng) ? [s, '+', y] : [y, '+', s]
     R = coin(rng) ? [s, '+', z] : [z, '+', s]
-    methods = [
-      m(M.noCompute, S.shared(s), expr(y, c, z), S.so(expr(...L, c, ...R))),
-      m(M.computeBoth, expr(...L, '=', lv), expr(...R, '=', rv), expr(lv, c, rv)),
-    ]
+    methods = [X.compareShared(s, y, z, c, expr(...L), expr(...R)), X.computeBoth(expr(...L), lv, expr(...R), rv, c)]
     hint = H.compareShared
   } else if (structure === 'transfer') {
     const big = d === 3
@@ -434,11 +366,8 @@ export const compareWays: Generator = (rng, d) => {
     const c = cmp(lv, rv)
     L = [a, '+', b]
     R = [a2, '+', b2]
-    methods = [
-      m(M.noCompute, S.moveFrom(k, b, a), expr(a, '+', b, '=', a2, '+', b - k), S.sameTotal, expr(b - k, c, b2), S.so(expr(...L, c, ...R))),
-      m(M.computeBoth, expr(...L, '=', lv), expr(...R, '=', rv), expr(lv, c, rv)),
-    ]
-    hint = H.compareTransfer
+    methods = [X.compareTransfer(a, b, a2, b2, c), X.computeBoth(expr(...L), lv, expr(...R), rv, c)]
+    hint = H.compareTransfer(a, a2)
   } else {
     const a = int(rng, 30, 99)
     const b = int(rng, 5, a - 5)
@@ -449,10 +378,7 @@ export const compareWays: Generator = (rng, d) => {
     const c = cmp(lv, rv)
     L = [a, '−', b]
     R = [a, '−', c2]
-    methods = [
-      m(M.noCompute, S.subShared(a), S.lessTakenMoreLeft, expr(b, cmp(b, c2), c2), S.so(expr(...L, c, ...R))),
-      m(M.computeBoth, expr(...L, '=', lv), expr(...R, '=', rv), expr(lv, c, rv)),
-    ]
+    methods = [X.compareSubShared(a, b, c2, c), X.computeBoth(expr(...L), lv, expr(...R), rv, c)]
     hint = H.compareSubShared
   }
   const lv = L[1] === '+' ? L[0] + L[2] : L[0] - L[2]

@@ -961,10 +961,36 @@ p {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   font-size: 21px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.method-steps p {
+  margin: 0;
+}
+
+/* Số đang được tách / chuyển trong lời giải. */
+.method-steps mark.hl {
+  background: #ffe08a;
+  color: #c0392b;
+  padding: 0 5px;
+  border-radius: 7px;
+  font-weight: 800;
+  line-height: 1.2;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.mark-ok {
+  color: var(--good);
+  font-weight: 800;
+}
+
+.mark-bad {
+  color: var(--bad);
+  font-weight: 800;
 }
 
 .explain-actions {

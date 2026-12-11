@@ -15,6 +15,7 @@ import { MathKeypad } from '../components/MathKeypad'
 import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
 import { Speech } from '../components/Speech'
+import { StepText } from '../components/StepText'
 
 interface Props {
   stageId: string
@@ -355,8 +356,8 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
                   </div>
                   <div className="method-steps">
                     {method.steps.map((s, i) => (
-                      <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 * i }}>
-                        {s}
+                      <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 * i }}>
+                        <StepText text={s} />
                       </motion.p>
                     ))}
                   </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BLANK, checkAnswer, fmt, generateQuestion, QUESTION_TYPES, TYPE_SKILL, type Difficulty, type Question } from '../index'
 import { createRng } from '../rng'
-import { holds, isPureStatement } from './evaluate'
+import { holds, mathPart } from './evaluate'
 
 const DIFFS: Difficulty[] = [1, 2, 3]
 const N = 400
@@ -83,7 +83,8 @@ describe('Bộ sinh câu hỏi', () => {
           for (const q of qs) {
             for (const mt of q.methods) {
               for (const step of mt.steps) {
-                if (isPureStatement(step)) expect(holds(step), `${q.key} :: ${mt.title} :: ${step}`).toBe(true)
+                const part = mathPart(step)
+                if (part) expect(holds(part), `${q.key} :: ${mt.title} :: ${step}`).toBe(true)
               }
             }
           }

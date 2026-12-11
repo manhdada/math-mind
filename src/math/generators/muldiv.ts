@@ -1,12 +1,11 @@
 // Nhóm 2 — Tư duy bảng nhân và bảng chia (Rừng Phép Nhân). 6 dạng bài.
 import { vi } from '../../content/vi-content'
-import { expr, fmt } from '../format'
+import { expr } from '../format'
 import { int, pick } from '../rng'
 import type { Difficulty, Method, Operator, Rng } from '../types'
-import { BLANK, build, choiceKeypad, coin, type Generator, m, numeric, operatorKeypad, tokens } from './common'
+import { BLANK, build, choiceKeypad, coin, type Generator, numeric, operatorKeypad, tokens } from './common'
 
-const S = vi.steps
-const M = vi.methods
+const X = vi.sol
 const H = vi.hints
 const skill = 'muldiv' as const
 
@@ -20,34 +19,21 @@ function factors(rng: Rng, d: Difficulty): [number, number] {
 
 /** Các cách giải cho a × b. */
 export function timesMethods(a: number, b: number): Method[] {
-  const p = a * b
   const out: Method[] = []
-  if (b <= 5 || a <= 3) {
-    const [k, n] = b <= 5 ? [a, b] : [b, a]
-    const list = Array.from({ length: n }, (_, i) => k * (i + 1))
-    out.push(m(M.timesCount, S.countTimes(k, n), S.countList(list), S.so(expr(a, '×', b, '=', p))))
-  } else {
-    const b1 = 5
-    const b2 = b - 5
-    out.push(m(M.timesSplit, expr(a, '×', b, '=', a, '×', `(${b1} + ${b2})`), expr(a, '×', b1, '+', a, '×', b2), expr(a * b1, '+', a * b2, '=', p)))
-  }
-  if (a !== b) out.push(m(M.swap, expr(a, '×', b, '=', b, '×', a), expr(b, '×', a, '=', p)))
-  if (b >= 8) {
-    out.push(m(M.timesTen, expr(a, '×', 10, '=', a * 10), S.so(`${expr(a, '×', b)} = ${expr(a * 10, '−', a, '×', 10 - b)}`), expr(a * 10, '−', a * (10 - b), '=', p)))
-  } else if (b % 2 === 0 && b >= 4) {
-    const h = b / 2
-    out.push(m(M.timesDouble, expr(a, '×', h, '=', a * h), S.double, expr(a * h, '+', a * h, '=', p)))
-  }
-  if (out.length < 2) {
-    out.push(m(M.nearbyAdd, expr(a, '×', b - 1, '=', a * (b - 1)), S.oneMore(a), expr(a * (b - 1), '+', a, '=', p)))
-  }
+  if (b <= 5 || a <= 5) out.push(X.timesCount(a, b))
+  else out.push(X.timesSplit(a, b))
+  if (a !== b && b > 5 && a > 5) out.push(X.timesSwap(a, b))
+  if (b >= 8) out.push(X.timesTen(a, b))
+  else if (b % 2 === 0 && b >= 4) out.push(X.timesDouble(a, b))
+  if (out.length < 2 && b >= 2) out.push(X.timesNearby(a, b))
+  if (out.length < 2 && a !== b) out.push(X.timesSwap(a, b))
   return out
 }
 
 function timesHint(a: number, b: number): string {
   if (b <= 5) return H.timesCount(a)
-  if (a <= 5) return H.timesSwap
-  return H.timesSplit(a, b, 5, b - 5)
+  if (a <= 5) return H.timesSwap(a, b)
+  return H.timesSplit(a)
 }
 
 // ---------- 8. Bảng nhân 2–9 ----------
@@ -63,12 +49,7 @@ export const timesTable: Generator = (rng, d) => {
 }
 
 function divideMethods(c: number, a: number, b: number): Method[] {
-  const list = Array.from({ length: b }, (_, i) => c - a * (i + 1))
-  const second =
-    b <= 6
-      ? m(M.divideRepeat, `${fmt(c)} → ${S.countList(list)}`, S.countedTimes(b), S.so(expr(c, '÷', a, '=', b)))
-      : m(M.divideEqual, S.divideEqual(c, a, b), S.so(expr(c, '÷', a, '=', b)))
-  return [m(M.divideTimes, expr(a, '×', '?', '=', c), expr(a, '×', b, '=', c), S.so(expr(c, '÷', a, '=', b))), second]
+  return [X.divideTimes(c, a, b), b <= 6 ? X.divideRepeat(c, a, b) : X.divideShare(c, a, b)]
 }
 
 // ---------- 9. Bảng chia tương ứng ----------
@@ -95,11 +76,8 @@ export const missingFactor: Generator = (rng, d) => {
         type: 'missing_factor',
         difficulty: d,
         equation: tokens(c, '÷', BLANK, '=', b),
-        hint: H.divideThink(b, c),
-        methods: [
-          m(M.divideTimes, expr(b, '×', '?', '=', c), expr(b, '×', a, '=', c), S.so(expr(c, '÷', a, '=', b))),
-          m(M.direct, expr(c, '÷', b, '=', a), S.so(`? = ${a}`)),
-        ],
+        hint: H.divisorThink(c, b),
+        methods: [X.divisorTimes(c, b, a), X.divisorDivide(c, b, a)],
       },
       a,
     )
@@ -108,7 +86,6 @@ export const missingFactor: Generator = (rng, d) => {
   const equation = first ? tokens(BLANK, '×', b, '=', c) : tokens(a, '×', BLANK, '=', c)
   const known = first ? b : a
   const ans = first ? a : b
-  const list = Array.from({ length: ans }, (_, i) => known * (i + 1))
   return numeric(
     rng,
     {
@@ -116,11 +93,8 @@ export const missingFactor: Generator = (rng, d) => {
       type: 'missing_factor',
       difficulty: d,
       equation,
-      hint: H.factorThink(c, known),
-      methods: [
-        m(M.divideTimes, expr(c, '÷', known, '=', ans), S.so(`? = ${ans}`)),
-        m(M.timesCount, S.countTimes(known, ans), S.countList(list), S.countedTimes(ans)),
-      ],
+      hint: H.factorThink(known, c),
+      methods: ans <= 6 ? [X.factorCount(known, c), X.factorDivide(known, c)] : [X.factorDivide(known, c), X.factorCount(known, c)],
     },
     ans,
   )
@@ -147,7 +121,6 @@ export const inverseOp: Generator = (rng, d) => {
   if (a === b && d < 3) return null
   const c = a * b
   const fact = expr(a, '×', b, '=', c)
-  const family = m(M.familyFacts, fact, expr(b, '×', a, '=', c), expr(c, '÷', a, '=', b), expr(c, '÷', b, '=', a))
   if (d === 3) {
     // Điền dấu phép tính, đảm bảo chỉ một dấu đúng.
     const variant = pick(rng, ['mul', 'div'] as const)
@@ -166,10 +139,7 @@ export const inverseOp: Generator = (rng, d) => {
       options: ALL_OPS,
       keypad: operatorKeypad(ALL_OPS),
       hint: H.inverseOperator,
-      methods: [
-        m(M.sizeCheck, op === '×' ? expr(z, '>', x) : expr(z, '<', x), S.opIs(op), expr(x, op, y, '=', z)),
-        family,
-      ],
+      methods: [X.opMulDiv(x, y, z, op as '×' | '÷'), X.opFromFact(a, b, x, y, z, op as '×' | '÷')],
     })
   }
   const shape = d === 1 ? pick(rng, ['divA', 'divB'] as const) : pick(rng, ['divA', 'divB', 'swap'] as const)
@@ -188,7 +158,10 @@ export const inverseOp: Generator = (rng, d) => {
       context: [vi.known(fact)],
       equation,
       hint: H.inverseUse,
-      methods: [family, m(M.checkBack, shape === 'swap' ? expr(a, '×', b, '=', c) : expr(ans, '×', shape === 'divA' ? a : b, '=', c), S.right)],
+      methods:
+        shape === 'swap'
+          ? [X.inverseSwap(a, b), X.inverseCheck(expr(b, '×', a, '=', c))]
+          : [X.inverseDivide(a, b, shape === 'divA' ? a : b), X.inverseCheckMul(ans, shape === 'divA' ? a : b, c)],
     },
     ans,
   )
@@ -211,7 +184,7 @@ export const spotWrong: Generator = (rng, d) => {
   if (facts.length < count) return null
   const wrongIdx = int(rng, 0, count - 1)
   const lines: string[] = []
-  const checks: string[] = []
+  const checks: { text: string; ok: boolean; truth: number }[] = []
   let wrongInfo: { a: number; b: number; shown: number; truth: number; div: boolean } | null = null
   facts.forEach((f, i) => {
     const truth = f.div ? f.b : f.a * f.b
@@ -223,26 +196,16 @@ export const spotWrong: Generator = (rng, d) => {
     }
     const line = f.div ? expr(f.a * f.b, '÷', f.a, '=', shown) : expr(f.a, '×', f.b, '=', shown)
     lines.push(line)
-    if (i === wrongIdx) {
-      wrongInfo = { a: f.a, b: f.b, shown, truth, div: f.div }
-      checks.push(`${f.div ? expr(f.a * f.b, '÷', f.a) : expr(f.a, '×', f.b)}: ${S.wrongNot(truth, shown)}`)
-    } else {
-      checks.push(`${line} ${S.right}`)
-    }
+    checks.push({ text: line, ok: i !== wrongIdx, truth })
+    if (i === wrongIdx) wrongInfo = { a: f.a, b: f.b, shown, truth, div: f.div }
   })
   const w = wrongInfo as { a: number; b: number; shown: number; truth: number; div: boolean } | null
   if (!w) return null
   let second: Method
-  if (!w.div && (w.a % 2 === 0 || w.b % 2 === 0) && w.shown % 2 === 1) {
-    second = m(M.lastDigit, S.evenRule, `${fmt(w.shown)} là số lẻ ✗`, S.so(expr(w.a, '×', w.b, '=', w.truth)))
-  } else if (!w.div && (w.a === 5 || w.b === 5) && w.shown % 5 !== 0) {
-    second = m(M.lastDigit, S.fiveRule, `${fmt(w.shown)} ✗`, S.so(expr(w.a, '×', w.b, '=', w.truth)))
-  } else if (w.div) {
-    second = m(M.checkBack, expr(w.shown, '×', w.a, '=', w.shown * w.a), `${fmt(w.shown * w.a)} ≠ ${fmt(w.a * w.b)} ✗`, S.so(expr(w.a * w.b, '÷', w.a, '=', w.truth)))
-  } else {
-    const prev = w.a * (w.b - 1)
-    second = m(M.nearbyAdd, expr(w.a, '×', w.b - 1, '=', prev), S.oneMore(w.a), expr(prev, '+', w.a, '=', w.truth), `${fmt(w.shown)} ✗`)
-  }
+  if (!w.div && (w.a % 2 === 0 || w.b % 2 === 0) && w.shown % 2 === 1) second = X.evenRule(w.a, w.b, w.shown)
+  else if (!w.div && (w.a === 5 || w.b === 5) && w.shown % 5 !== 0) second = X.fiveRule(w.a, w.b, w.shown)
+  else if (w.div) second = X.wrongDivCheck(w.a * w.b, w.a, w.shown)
+  else second = X.wrongNearby(w.a, w.b, w.shown)
   return build({
     skill,
     type: 'spot_wrong',
@@ -253,7 +216,7 @@ export const spotWrong: Generator = (rng, d) => {
     options: lines,
     keypad: choiceKeypad,
     hint: H.spotCheck,
-    methods: [m(M.checkEach, ...checks), second],
+    methods: [X.checkEach(checks), second],
   })
 }
 
@@ -288,19 +251,19 @@ export const deriveNearby: Generator = (rng, d) => {
   let hint: string
   switch (kind) {
     case 'more':
-      first = m(M.nearbyAdd, fact, S.oneMore(a), expr(known, '+', a, '=', ans))
+      first = X.nearbyMore(a, b)
       hint = H.nearbyMore(a)
       break
     case 'less':
-      first = m(M.nearbyAdd, fact, S.oneLess(a), expr(known, '−', a, '=', ans))
+      first = X.nearbyLess(a, b)
       hint = H.nearbyLess(a)
       break
     case 'double':
-      first = m(M.timesDouble, fact, `${fmt(target)} = ${fmt(b)} × 2`, S.double, expr(known, '+', known, '=', ans))
+      first = X.nearbyDouble(a, b)
       hint = H.nearbyDouble
       break
     case 'twoMore':
-      first = m(M.nearbyAdd, fact, S.twoMore(a), expr(known, '+', a, '+', a, '=', ans))
+      first = X.nearbyTwoMore(a, b)
       hint = H.nearbyTwoMore(a)
       break
   }
@@ -314,7 +277,7 @@ export const deriveNearby: Generator = (rng, d) => {
       context: [vi.known(fact)],
       equation: tokens(a, '×', target, '=', BLANK),
       hint,
-      methods: [first, { ...direct, title: M.direct }],
+      methods: [first, { ...direct, title: 'Tính trực tiếp' }],
     },
     ans,
     a,

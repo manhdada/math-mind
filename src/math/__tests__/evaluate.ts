@@ -78,3 +78,15 @@ export function holds(statement: string): boolean {
 export function isPureStatement(step: string): boolean {
   return /^[\d.\s+−×÷()=<>≠]+$/.test(step) && /[=<>≠]/.test(step)
 }
+
+/**
+ * Lấy phần phép tính trong một bước giải có lời dẫn, ví dụ
+ * "Cộng chục trước: 26 + [[20]] = 46" → "26 + 20 = 46". Bỏ qua bước báo sai (✗).
+ */
+export function mathPart(step: string): string | null {
+  if (step.includes('✗')) return null
+  let s = step.replace(/\[\[|\]\]/g, '').split('✓')[0]
+  s = s.slice(s.lastIndexOf(':') + 1)
+  s = s.replace(/^[^\d(]*/, '').trim()
+  return isPureStatement(s) ? s : null
+}
