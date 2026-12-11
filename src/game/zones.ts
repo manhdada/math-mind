@@ -20,6 +20,8 @@ export interface Stage {
   bossId?: string
   /** Giới hạn thời gian mềm của Boss (giây). */
   timeLimit?: number
+  /** Các dạng bài tư duy giải toán được xen kẽ vào màn thường. */
+  thinking?: QuestionType[]
 }
 
 export interface Zone {
@@ -34,11 +36,19 @@ export interface Zone {
 
 type StageSpec = [QuestionType[], Difficulty, number]
 
+/** Bài tư duy của từng khu vực: chọn bước đầu tiên, tự xây lời giải, cách nào nhanh hơn, tìm bước sai. */
+const THINKING: Partial<Record<ZoneId, QuestionType[]>> = {
+  village: ['strategy_village', 'build_village', 'better_village', 'bug_village'],
+  forest: ['strategy_forest', 'build_forest', 'better_forest', 'bug_forest'],
+  castle: ['strategy_castle', 'build_castle', 'better_castle', 'bug_castle'],
+}
+
 function buildStages(zone: ZoneId, normal: StageSpec[], bosses: StageSpec[]): Stage[] {
   const stages: Stage[] = []
   let order = 0
   normal.forEach(([types, difficulty, questions], i) => {
-    stages.push({ id: `${zone}-${i + 1}`, zone, order: order++, kind: 'normal', label: i + 1, types, difficulty, questions })
+    const thinking = THINKING[zone]
+    stages.push({ id: `${zone}-${i + 1}`, zone, order: order++, kind: 'normal', label: i + 1, types, difficulty, questions, ...(thinking ? { thinking } : {}) })
     if (i === 4 || i === 9) {
       const b = i === 4 ? 0 : 1
       const [btypes, bd, hp] = bosses[b]

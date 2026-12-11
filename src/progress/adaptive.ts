@@ -85,6 +85,11 @@ export function skillOffset(save: SaveData, type: QuestionType): number {
   return 0
 }
 
+/** Câu này có phải bài tư duy giải toán không (chỉ trong màn thường). */
+export function isThinkingSlot(stage: Stage, index: number): boolean {
+  return stage.kind === 'normal' && !!stage.thinking?.length && (index % 5 === 1 || index % 5 === 3)
+}
+
 export interface Pick {
   type: QuestionType
   difficulty: Difficulty
@@ -97,6 +102,7 @@ export interface Pick {
  * - Đúng liên tiếp → khó hơn; sai nhiều → dễ hơn.
  * - Màn nhiều dạng: dạng yếu xuất hiện thường xuyên hơn.
  * - Màn thường: chèn một câu ôn tập dạng yếu (nếu có) ở gần cuối.
+ * - Màn thường: xen kẽ bài tư duy giải toán (khoảng 40% số câu).
  */
 export function pickNext(stage: Stage, index: number, history: AnswerRecord[], save: SaveData, rng: Rng, total = stage.questions): Pick {
   // Câu ôn tập
@@ -107,6 +113,18 @@ export function pickNext(stage: Stage, index: number, history: AnswerRecord[], s
     if (weak) {
       return { type: weak, difficulty: clampD(stage.difficulty - 1 + skillOffset(save, weak), 1, 3), review: true }
     }
+  }
+
+  // Bài tư duy giải toán: khoảng 2 trong 5 câu (câu thứ 2 và thứ 4 của mỗi nhóm 5 câu).
+  if (isThinkingSlot(stage, index)) {
+    const slot = Math.floor(index / 5) * 2 + (index % 5 === 1 ? 0 : 1)
+    const list = stage.thinking!
+    const type = list[(stage.order * 2 + slot) % list.length]
+    const base = stage.difficulty
+    let d = base + skillOffset(save, type)
+    const last = history[history.length - 1]
+    if (last && last.outcome === 0) d -= 1
+    return { type, difficulty: clampD(d, Math.max(1, base - 1), Math.min(3, base + 1)), review: false }
   }
 
   let type: QuestionType

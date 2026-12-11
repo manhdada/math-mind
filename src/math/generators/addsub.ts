@@ -12,7 +12,7 @@ const skill = 'addsub' as const
 // ---------- Cách giải dùng chung ----------
 
 /** Các cách giải cho a + b (a, b < 100). */
-function addMethods(a: number, b: number): Method[] {
+export function addMethods(a: number, b: number): Method[] {
   const sum = a + b
   const out: Method[] = []
   if (a < 10 && b < 10) {
@@ -55,7 +55,7 @@ function addMethods(a: number, b: number): Method[] {
 }
 
 /** Các cách giải cho a − b (0 ≤ b ≤ a ≤ 100). */
-function subMethods(a: number, b: number): Method[] {
+export function subMethods(a: number, b: number): Method[] {
   const out: Method[] = []
   const a0 = a % 10
   const b0 = b % 10

@@ -121,6 +121,8 @@ export const sfx = {
   /** Bấm nút điều hướng. */
   click: () => play((c) => tone(c, { freq: 880, to: 660, dur: 0.06, type: 'square', vol: 0.08 })),
   /** Xóa. */
+  /** Điền đúng một bước trong lời giải. */
+  step: () => play((c) => tone(c, { freq: N.A5, to: N.E6, dur: 0.14, type: 'triangle', vol: 0.22 })),
   erase: () => play((c) => tone(c, { freq: 400, to: 250, dur: 0.08, type: 'triangle', vol: 0.2 })),
   /** Trả lời đúng: hai nốt "ting ting" đi lên. */
   correct: () =>

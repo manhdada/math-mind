@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BLANK, checkAnswer, fmt, generateQuestion, QUESTION_TYPES, TYPE_SKILL, type Difficulty, type Question } from '../index'
+import { BLANK, checkAnswer, fmt, generateQuestion, QUESTION_TYPES, THINKING_TYPES, TYPE_SKILL, type Difficulty, type Question } from '../index'
 import { createRng } from '../rng'
 import { holds, mathPart } from './evaluate'
 
 const DIFFS: Difficulty[] = [1, 2, 3]
-const ARITH_TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] !== 'pattern')
+// Bài quy luật và bài tư duy giải toán được kiểm tra riêng (pattern.test.ts, thinking.test.ts).
+const ARITH_TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] !== 'pattern' && !THINKING_TYPES.includes(t))
 const N = 400
 
 function sample(type: (typeof QUESTION_TYPES)[number], d: Difficulty, seed: number, n = N): Question[] {

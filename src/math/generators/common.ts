@@ -4,6 +4,7 @@ import { int, shuffle } from '../rng'
 import {
   BLANK,
   type AnswerKind,
+  type BuildStep,
   type Difficulty,
   type KeypadConfig,
   type Method,
@@ -66,6 +67,9 @@ interface BuildArgs {
   hint: string
   methods: Method[]
   layout?: 'sequence'
+  build?: BuildStep[]
+  panels?: Method[]
+  xpBonus?: number
 }
 
 let counter = 0
@@ -88,8 +92,10 @@ export function build(args: BuildArgs): Question {
     keypad: args.keypad,
     hint: args.hint,
     methods: args.methods,
-    xp: XP_BY_DIFFICULTY[args.difficulty],
+    xp: XP_BY_DIFFICULTY[args.difficulty] + (args.xpBonus ?? 0),
     ...(args.layout ? { layout: args.layout } : {}),
+    ...(args.build ? { build: args.build } : {}),
+    ...(args.panels ? { panels: args.panels } : {}),
   }
 }
 

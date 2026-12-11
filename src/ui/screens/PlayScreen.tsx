@@ -16,7 +16,10 @@ import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
 import { Speech } from '../components/Speech'
 import { StepText, TokenText } from '../components/StepText'
+import { BuildSteps, WayPanels, type StepMark } from '../components/BuildSteps'
 import { isShapeToken } from '../../math/shapes'
+import { autoBuild, blankCount, givenNumbers, isBlank, lastAnswer, nextBlank } from '../../math/build'
+import type { BuildStep, KeypadConfig } from '../../math/types'
 
 interface Props {
   stageId: string
@@ -29,6 +32,30 @@ type Tone = 'normal' | 'good' | 'bad' | 'hint'
 
 /** Số câu tối đa trong trận Boss (phòng khi trẻ trả lời sai nhiều). */
 const BOSS_MAX_FACTOR = 3
+
+const T = vi.thinking
+
+/** Bàn phím số khi trẻ tự điền từng bước. */
+const STEP_KEYPAD: KeypadConfig = { digits: true, operators: [], comparisons: false, maxLength: 4 }
+
+/** Câu điền số có lời giải tự xây thì bắt đầu ngay ở ô trống đầu tiên. */
+const startStep = (q: Question) => (q.build && q.answerKind === 'number' ? nextBlank(q.build, 0) : -1)
+
+/** Gộp kết quả chọn cách làm và kết quả tự làm thành một kết quả. */
+function combine(a: 0 | 1 | 2, b: 0 | 1 | 2): 0 | 1 | 2 {
+  if (a === 1 && b === 1) return 1
+  if (a === 0 && b === 0) return 0
+  return 2
+}
+
+/** Trạng thái khi trẻ tự làm "cách khác" trong phần giải thích. */
+interface AltBuild {
+  method: number
+  steps: BuildStep[]
+  idx: number
+  marks: (StepMark | undefined)[]
+  tries: number
+}
 
 export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   const save = usePlayer()
@@ -75,6 +102,20 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   const [quitOpen, setQuitOpen] = useState(false)
   const startedAt = useRef(Date.now())
 
+  // Tự xây lời giải từng bước
+  const [stepIdx, setStepIdx] = useState(() => startStep(q))
+  const [stepMarks, setStepMarks] = useState<(StepMark | undefined)[]>([])
+  const [stepTries, setStepTries] = useState(0)
+  const [stepWrong, setStepWrong] = useState(false)
+  const [stratOutcome, setStratOutcome] = useState<0 | 1 | 2 | null>(null)
+  // Thử cách khác: trẻ tự làm
+  const [alt, setAlt] = useState<AltBuild | null>(null)
+  const [altInput, setAltInput] = useState('')
+  const [altWrong, setAltWrong] = useState(false)
+  const [altShake, setAltShake] = useState(0)
+  /** Lời khen ở đầu phần giải thích (giữ nguyên khi trẻ thử cách khác). */
+  const [resultText, setResultText] = useState('')
+
   // Boss
   const [hp, setHp] = useState(stage.questions)
   const [hits, setHits] = useState(0)
@@ -111,27 +152,61 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
     return next
   }
 
+  const succeed = (outcome: 1 | 2, text?: string) => {
+    record(outcome)
+    setStatus('correct')
+    setMood('happy')
+    setPulse((p) => p + 1)
+    const praise = text ?? (isBoss ? randomLine(vi.boss.hit) : randomLine(vi.feedback.correct))
+    setResultText(praise)
+    setSpeech({ text: praise, tone: 'good' })
+    if (isBoss) sfx.bossHit()
+    sfx.correct()
+    if (isBoss) {
+      setHp((h) => Math.max(0, h - 1))
+      setHits((h) => h + 1)
+    }
+    setPhase('explain')
+  }
+
+  const reveal = () => {
+    record(0)
+    sfx.wrong()
+    setStatus('revealed')
+    setMood('think')
+    setSpeech({ text: vi.feedback.revealed, tone: 'normal' })
+    setPhase('explain')
+  }
+
+  /** Bài "chọn bước đầu tiên": chọn xong thì tự làm tiếp theo cách đó. */
+  const enterBuild = (o: 0 | 1 | 2) => {
+    setStratOutcome(o)
+    setStepIdx(nextBlank(q.build!, 0))
+    setStepMarks([])
+    setStepTries(0)
+    setStepWrong(false)
+    setInput('')
+    setStatus('idle')
+    setHintLevel(0)
+    setMood(o ? 'happy' : 'think')
+    setPulse((p) => p + 1)
+    setSpeech({ text: o ? T.play.strategyChosen : T.play.strategyShown, tone: o ? 'good' : 'normal' })
+    if (o) sfx.correct()
+    else sfx.wrong()
+  }
+
   const submit = (value: string) => {
     if (phase !== 'answer' || !value) return
+    const strategy = !!q.build && q.answerKind === 'choice'
     if (checkAnswer(q, value)) {
-      record(attempt === 1 ? 1 : 2)
       setInput(value)
-      setStatus('correct')
-      setMood('happy')
-      setPulse((p) => p + 1)
-      setSpeech({ text: isBoss ? randomLine(vi.boss.hit) : randomLine(vi.feedback.correct), tone: 'good' })
-      if (isBoss) sfx.bossHit()
-      sfx.correct()
-      if (isBoss) {
-        setHp((h) => Math.max(0, h - 1))
-        setHits((h) => h + 1)
-      }
-      setPhase('explain')
+      if (strategy) enterBuild(attempt === 1 ? 1 : 2)
+      else succeed(attempt === 1 ? 1 : 2)
     } else if (attempt === 1) {
       if (isBoss) sfx.bossMiss()
       else sfx.wrong()
       setAttempt(2)
-      setInput('')
+      setInput(strategy || q.answerKind === 'choice' ? value : '')
       setStatus('wrong')
       setShake((s) => s + 1)
       setMood('sad')
@@ -139,23 +214,76 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
       // Sai lần đầu: tự động đưa gợi ý.
       setHintLevel(1)
       setSpeech({ text: `${isBoss ? randomLine(vi.boss.miss) : randomLine(vi.feedback.wrong)} ${q.hint}`, tone: 'hint' })
+    } else if (strategy) {
+      enterBuild(0)
     } else {
-      record(0)
+      reveal()
+    }
+  }
+
+  const finishBuild = (marks: (StepMark | undefined)[]) => {
+    const total = blankCount(q.build!)
+    const shown = marks.filter((m) => m === 'shown').length
+    const fixed = marks.filter((m) => m === 'fixed').length
+    let o: 0 | 1 | 2 = shown === total ? 0 : shown > 0 || fixed > 0 ? 2 : 1
+    if (stratOutcome !== null) o = combine(stratOutcome, o)
+    setStepIdx(-1)
+    setInput('')
+    if (o === 0) reveal()
+    else succeed(o, T.play.buildDone)
+  }
+
+  /** Trẻ điền xong một bước của lời giải tự xây. */
+  const submitStep = () => {
+    const st = q.build?.[stepIdx]
+    if (phase !== 'answer' || !st || !('answer' in st) || !input) return
+    const ok = Number(input) === Number(st.answer)
+    if (!ok && stepTries === 0) {
       sfx.wrong()
-      setStatus('revealed')
+      setStepTries(1)
+      setInput('')
+      setStepWrong(true)
+      setShake((n) => n + 1)
+      setMood('sad')
+      setPulse((p) => p + 1)
+      setSpeech({ text: T.play.stepWrong, tone: 'hint' })
+      return
+    }
+    const marks = [...stepMarks]
+    marks[stepIdx] = ok ? (stepTries === 0 ? 'ok' : 'fixed') : 'shown'
+    setStepMarks(marks)
+    setStepTries(0)
+    setStepWrong(false)
+    setInput('')
+    const nb = nextBlank(q.build!, stepIdx + 1)
+    if (nb < 0) {
+      finishBuild(marks)
+      return
+    }
+    setStepIdx(nb)
+    setPulse((p) => p + 1)
+    if (ok) {
+      sfx.step()
+      setMood('happy')
+      setSpeech({ text: randomLine(T.play.stepRight), tone: 'good' })
+    } else {
+      sfx.hint()
       setMood('think')
-      setSpeech({ text: vi.feedback.revealed, tone: 'normal' })
-      setPhase('explain')
+      setSpeech({ text: T.play.stepShown(fmt(Number(st.answer))), tone: 'hint' })
     }
   }
 
   const showHint = () => {
     if (phase !== 'answer') return
     sfx.hint()
+    if (stepIdx >= 0) {
+      setSpeech({ text: T.hints.buildStep, tone: 'hint' })
+      return
+    }
     if (hintLevel === 0) {
       setHintLevel(1)
       setSpeech({ text: q.hint, tone: 'hint' })
-    } else if (q.answerKind === 'number' && !choiceMode) {
+    } else if (q.answerKind === 'number' && !choiceMode && !q.build) {
       setHintLevel(2)
       setChoiceMode(true)
       setSpeech({ text: vi.play.choiceFallback, tone: 'hint' })
@@ -166,11 +294,60 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
 
   const tryAnother = () => {
     sfx.whoosh()
-    setMethodIdx((i) => (i + 1) % q.methods.length)
+    const ni = (methodIdx + 1) % q.methods.length
+    setMethodIdx(ni)
     if (!altThisQ) {
       setAltThisQ(true)
       setAltViews((n) => n + 1)
     }
+    // Cách khác có phép tính thì trẻ tự làm (trừ bài chọn bước đầu tiên: trẻ vừa tự làm xong).
+    const steps = ni > 0 && !q.type.startsWith('strategy_') ? autoBuild(q.methods[ni], givenNumbers(q.equation)) : null
+    // Chỉ cho tự làm khi có bước trung gian (không chỉ nhắc lại đáp án đã hiện).
+    const known = q.build ? lastAnswer(q.build) : q.answerKind === 'number' ? q.answer : null
+    if (steps && steps.some((st) => isBlank(st) && st.answer !== known)) {
+      setAlt({ method: ni, steps, idx: nextBlank(steps, 0), marks: [], tries: 0 })
+      setAltInput('')
+      setAltWrong(false)
+    } else {
+      setAlt(null)
+    }
+  }
+
+  const altActive = !!alt && alt.method === methodIdx && alt.idx >= 0
+
+  const submitAlt = () => {
+    if (!alt || alt.idx < 0 || !altInput) return
+    const st = alt.steps[alt.idx]
+    if (!('answer' in st)) return
+    const ok = Number(altInput) === Number(st.answer)
+    if (!ok && alt.tries === 0) {
+      sfx.wrong()
+      setAlt({ ...alt, tries: 1 })
+      setAltInput('')
+      setAltWrong(true)
+      setAltShake((n) => n + 1)
+      return
+    }
+    const marks = [...alt.marks]
+    marks[alt.idx] = ok ? (alt.tries === 0 ? 'ok' : 'fixed') : 'shown'
+    const nb = nextBlank(alt.steps, alt.idx + 1)
+    setAlt({ ...alt, idx: nb, marks, tries: 0 })
+    setAltInput('')
+    setAltWrong(false)
+    if (nb < 0) {
+      sfx.correct()
+      setMood('happy')
+      setPulse((p) => p + 1)
+      setSpeech({ text: T.play.altDone, tone: 'good' })
+    } else if (ok) sfx.step()
+    else sfx.hint()
+  }
+
+  const skipAlt = () => {
+    if (!alt) return
+    sfx.whoosh()
+    setAlt({ ...alt, idx: -1 })
+    setAltInput('')
   }
 
   const finished = isBoss ? hp <= 0 || answers.length >= stage.questions * BOSS_MAX_FACTOR : index + 1 >= stage.questions
@@ -198,6 +375,13 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
     setChoiceMode(false)
     setMethodIdx(0)
     setAltThisQ(false)
+    setAlt(null)
+    setAltInput('')
+    setStepIdx(startStep(nq))
+    setStepMarks([])
+    setStepTries(0)
+    setStepWrong(false)
+    setStratOutcome(null)
     setMood('idle')
     setSpeech({ text: randomLine(vi.play.cheer), tone: 'normal' })
     setPhase('answer')
@@ -207,10 +391,14 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   // Phím Enter để sang câu tiếp khi đang xem giải thích.
   const nextRef = useRef(next)
   nextRef.current = next
+  const altActiveRef = useRef(altActive)
+  useEffect(() => {
+    altActiveRef.current = altActive
+  }, [altActive])
   useEffect(() => {
     if (phase !== 'explain') return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !altActiveRef.current) {
         e.preventDefault()
         nextRef.current()
       }
@@ -226,11 +414,20 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   const total = stage.questions
   const method = q.methods[methodIdx]
   const isChoiceQ = q.answerKind === 'choice'
-  const showOptions = isChoiceQ || choiceMode
+  const isStrategy = !!q.build && isChoiceQ
+  const building = phase === 'answer' && stepIdx >= 0
+  const showOptions = (isChoiceQ && !(isStrategy && stratOutcome !== null)) || choiceMode
   const answerText = isChoiceQ ? q.options[Number(q.answer)] : q.answer
+  // Bài có lời giải tự xây: ô trống của đề hiện kết quả khi trẻ làm xong.
+  const finalAnswer = q.build ? lastAnswer(q.build) : null
+  const eqValue = finalAnswer !== null ? (phase !== 'answer' ? finalAnswer : '') : isChoiceQ ? (status === 'correct' ? answerText : '') : input
+  const eqStatus = finalAnswer !== null && phase === 'answer' ? 'idle' : status
+  const shownAnswer = finalAnswer ?? answerText
+  const isBug = q.type.startsWith('bug_')
+  const textOptions = isChoiceQ && q.options.some((o) => o.length > 12 && !isShapeToken(o))
   const shapeOptions = q.options.every(isShapeToken)
   // Phương án ngắn (số, hình) xếp lưới 2 cột; phương án dài (phép tính, câu chữ) xếp một cột.
-  const shortOptions = q.options.every((o) => isShapeToken(o) || /^[\d.]+$/.test(o))
+  const shortOptions = !!q.panels || q.options.every((o) => isShapeToken(o) || /^[\d.]+$/.test(o))
   const mm = Math.floor(timeLeft / 60)
   const ss = String(timeLeft % 60).padStart(2, '0')
 
@@ -301,17 +498,21 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
             </div>
           ))}
           {q.equation.length > 0 && (
-            <Equation
-              tokens={q.equation}
-              layout={q.layout}
-              value={isChoiceQ ? (status === 'correct' ? answerText : '') : input}
-              status={status}
-              reveal={answerText}
-              shake={shake}
-            />
+            <Equation tokens={q.equation} layout={q.layout} value={eqValue} status={eqStatus} reveal={shownAnswer} shake={building ? 0 : shake} />
+          )}
+          {q.panels && <WayPanels panels={q.panels} labels={T.ways} best={phase !== 'answer' ? Number(q.answer) : undefined} />}
+          {isStrategy && stratOutcome !== null && (
+            <div className="strategy-chip">
+              🧭 {q.skill === 'pattern' ? T.play.chosenObs : T.play.chosenWay}: <b>{answerText}</b>
+            </div>
+          )}
+          {q.build && (!isStrategy || stratOutcome !== null) && (
+            <BuildSteps steps={q.build} active={phase === 'answer' ? stepIdx : -1} marks={stepMarks} input={input} wrong={stepWrong} shake={shake} />
           )}
           {showOptions && (
-            <div className={`options ${!isChoiceQ || shortOptions ? 'options-grid' : 'options-list'} ${shapeOptions ? 'options-shapes' : ''}`}>
+            <div
+              className={`options ${!isChoiceQ || shortOptions ? 'options-grid' : 'options-list'} ${shapeOptions ? 'options-shapes' : ''} ${textOptions ? 'options-text' : ''}`}
+            >
               {q.options.map((o, i) => {
                 const value = isChoiceQ ? String(i) : o
                 const isAnswer = value === q.answer
@@ -340,14 +541,23 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
       <div className="play-bottom">
         <AnimatePresence mode="wait">
           {phase === 'answer' && !showOptions && (
-            <motion.div key="kp" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}>
-              <MathKeypad config={q.keypad} value={input} onChange={(v) => { setInput(v); if (status === 'wrong') setStatus('idle') }} onSubmit={() => submit(input)} />
+            <motion.div key={building ? 'kp-step' : 'kp'} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}>
+              <MathKeypad
+                config={building ? STEP_KEYPAD : q.keypad}
+                value={input}
+                onChange={(v) => {
+                  setInput(v)
+                  if (status === 'wrong') setStatus('idle')
+                  if (stepWrong) setStepWrong(false)
+                }}
+                onSubmit={() => (building ? submitStep() : submit(input))}
+              />
             </motion.div>
           )}
           {phase !== 'answer' && (
             <motion.div
               key="explain"
-              className={`explain-sheet ${status === 'correct' ? 'explain-good' : 'explain-reveal'}`}
+              className={`explain-sheet ${status === 'correct' ? 'explain-good' : 'explain-reveal'} ${altActive ? 'explain-alt' : ''}`}
               initial={{ y: 200, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 200, opacity: 0 }}
@@ -355,10 +565,10 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
             >
               <div className="explain-result">
                 {status === 'correct' ? (
-                  <b>✓ {speech.text}</b>
+                  <b>✓ {resultText}</b>
                 ) : (
                   <b>
-                    {vi.feedback.correctAnswerIs}: <TokenText text={answerText} size={30} />
+                    {isBug ? T.play.bugAnswer : vi.feedback.correctAnswerIs}: <TokenText text={shownAnswer} size={30} />
                   </b>
                 )}
               </div>
@@ -368,25 +578,50 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
                     {vi.explain.title}: {method.title}
                     {q.methods.length > 1 && <span className="method-count">{vi.explain.method(methodIdx + 1, q.methods.length)}</span>}
                   </div>
-                  <div className="method-steps">
-                    {method.steps.map((s, i) => (
-                      <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 * i }}>
-                        <StepText text={s} />
-                      </motion.p>
-                    ))}
-                  </div>
+                  {alt && alt.method === methodIdx ? (
+                    <div className="method-steps">
+                      {alt.idx >= 0 && <p className="alt-prompt">✏️ {T.play.altPrompt}</p>}
+                      <BuildSteps steps={alt.steps} active={alt.idx} marks={alt.marks} input={altInput} wrong={altWrong} shake={altShake} compact />
+                    </div>
+                  ) : (
+                    <div className="method-steps">
+                      {method.steps.map((s, i) => (
+                        <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 * i }}>
+                          <StepText text={s} />
+                        </motion.p>
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               </AnimatePresence>
-              <div className="explain-actions">
-                {q.methods.length > 1 && (
-                  <motion.button whileTap={{ scale: 0.95 }} className="btn btn-alt btn-lg" onClick={tryAnother} disabled={phase === 'ending'}>
-                    🔄 {vi.explain.tryAnother}
+              {altActive ? (
+                <div className="alt-pad">
+                  <MathKeypad
+                    compact
+                    config={STEP_KEYPAD}
+                    value={altInput}
+                    onChange={(v) => {
+                      setAltInput(v)
+                      if (altWrong) setAltWrong(false)
+                    }}
+                    onSubmit={submitAlt}
+                  />
+                  <button className="btn btn-secondary alt-skip" onClick={skipAlt}>
+                    {T.play.altSkip} ›
+                  </button>
+                </div>
+              ) : (
+                <div className="explain-actions">
+                  {q.methods.length > 1 && (
+                    <motion.button whileTap={{ scale: 0.95 }} className="btn btn-alt btn-lg" onClick={tryAnother} disabled={phase === 'ending'}>
+                      🔄 {vi.explain.tryAnother}
+                    </motion.button>
+                  )}
+                  <motion.button whileTap={{ scale: 0.95 }} className="btn btn-primary btn-lg" onClick={next} disabled={phase === 'ending'}>
+                    {finished ? vi.explain.finish : vi.explain.nextQuestion} ›
                   </motion.button>
-                )}
-                <motion.button whileTap={{ scale: 0.95 }} className="btn btn-primary btn-lg" onClick={next} disabled={phase === 'ending'}>
-                  {finished ? vi.explain.finish : vi.explain.nextQuestion} ›
-                </motion.button>
-              </div>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

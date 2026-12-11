@@ -25,6 +25,19 @@ export type QuestionType =
   | 'alternating'
   | 'shape_pattern'
   | 'odd_one_out'
+  // Bài tư duy giải toán (xen kẽ trong cả 3 khu vực)
+  | 'strategy_village'
+  | 'build_village'
+  | 'better_village'
+  | 'bug_village'
+  | 'strategy_forest'
+  | 'build_forest'
+  | 'better_forest'
+  | 'bug_forest'
+  | 'strategy_castle'
+  | 'build_castle'
+  | 'better_castle'
+  | 'bug_castle'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -51,6 +64,9 @@ export interface Method {
   steps: string[]
 }
 
+/** Một bước trong lời giải trẻ tự xây: hoặc chỉ là lời dẫn, hoặc có một ô trống cần điền số. */
+export type BuildStep = { text: string } | { before: string; answer: string; after?: string }
+
 export interface Question {
   id: string
   /** Chữ ký nội dung câu hỏi, dùng để tránh lặp và đếm biến thể. */
@@ -76,6 +92,13 @@ export interface Question {
   xp: number
   /** Cách trình bày: 'sequence' hiển thị dãy số / dãy hình thành các ô. */
   layout?: 'sequence'
+  /**
+   * Lời giải để trẻ tự xây từng bước. Với câu điền số: đây là cách trả lời chính.
+   * Với câu chọn (chọn bước đầu tiên): trẻ chọn xong thì làm tiếp các bước này.
+   */
+  build?: BuildStep[]
+  /** Hai cách giải để so sánh (Cách A, Cách B). */
+  panels?: Method[]
 }
 
 export type Rng = () => number

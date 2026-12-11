@@ -1422,3 +1422,185 @@ p {
   justify-content: center;
   padding: 10px;
 }
+
+/* ---------- Bài tư duy giải toán ---------- */
+/* Lời giải trẻ tự xây: các bước hiện dần, mỗi ô trống tự tính. */
+.build-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f7f9fc;
+  border-radius: 16px;
+  padding: 8px 12px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #2f3542;
+}
+
+.build-step {
+  border-left: 4px solid transparent;
+  padding-left: 6px;
+  scroll-margin: 12px;
+}
+
+.build-active {
+  border-left-color: #54a0ff;
+}
+
+.build-steps mark.hl,
+.way-panel mark.hl {
+  background: #ffe08a;
+  color: #c0392b;
+  padding: 0 4px;
+  border-radius: 6px;
+  font-weight: 800;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.step-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1em;
+  height: 1.45em;
+  padding: 0 0.2em;
+  margin: 0 2px;
+  border-radius: 10px;
+  border: 3px dashed #54a0ff;
+  background: #eef6ff;
+  color: #2e86de;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.step-wrong {
+  border-color: var(--bad);
+  background: #ffe7ea;
+}
+
+.step-ok,
+.step-fixed {
+  border: 3px solid var(--good);
+  background: #e3fbe9;
+  color: #127a43;
+}
+
+.step-shown {
+  border: 3px solid var(--hint);
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.build-compact {
+  background: transparent;
+  padding: 0;
+  font-size: 19px;
+}
+
+.strategy-chip {
+  align-self: center;
+  background: #f3eaff;
+  color: #5f27cd;
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Phương án là câu chữ (cách làm, bước giải): chữ nhỏ hơn, canh trái. */
+.options-text .option {
+  font-size: 19px;
+  line-height: 1.3;
+  text-align: left;
+  padding: 10px 14px;
+}
+
+/* Hai cách giải đặt cạnh nhau. */
+.way-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.way-panel {
+  background: #f7f9fc;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  padding: 6px 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.way-panel p {
+  margin: 2px 0;
+}
+
+.way-label {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ff7f50;
+}
+
+.way-title {
+  font-size: 13px;
+  color: #5f27cd;
+  margin-bottom: 2px;
+}
+
+.way-best {
+  border-color: var(--good);
+  background: #effcf3;
+}
+
+/* Tự làm cách khác ngay trong phần giải thích. */
+.explain-alt {
+  max-height: min(90dvh, 780px);
+}
+
+.alt-prompt {
+  color: #5f27cd;
+  font-size: 17px;
+}
+
+.alt-pad {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alt-skip {
+  align-self: center;
+  font-size: 16px;
+  padding: 6px 18px;
+}
+
+.keypad-compact {
+  padding: 6px;
+  gap: 6px;
+}
+
+.keypad-grid-5 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.keypad-compact .key {
+  height: 46px;
+  font-size: 26px;
+}
+
+.keypad-actions {
+  grid-template-columns: 1fr 2fr;
+  gap: 6px;
+}
+
+.keypad-compact .key-submit {
+  height: 46px;
+  font-size: 28px;
+}

@@ -1,11 +1,11 @@
 // Kiểm thử độc lập cho các dạng bài quy luật (Lâu Đài Logic).
 // Bộ giải ở đây tự tìm mọi quy luật phổ biến khớp với dãy, để chắc chắn đáp án là duy nhất.
 import { describe, expect, it } from 'vitest'
-import { BLANK, checkAnswer, fmt, generateQuestion, QUESTION_TYPES, TYPE_SKILL, type Difficulty, type Question } from '../index'
+import { BLANK, checkAnswer, fmt, generateQuestion, QUESTION_TYPES, THINKING_TYPES, TYPE_SKILL, type Difficulty, type Question } from '../index'
 import { createRng } from '../rng'
 import { holds, mathPart } from './evaluate'
 
-const TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] === 'pattern')
+const TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] === 'pattern' && !THINKING_TYPES.includes(t))
 const DIFFS: Difficulty[] = [1, 2, 3]
 const N = 400
 

@@ -5,6 +5,7 @@
  */
 import { expr, fmt } from '../math/format'
 import { pattern } from './vi-pattern'
+import { thinking } from './vi-thinking'
 import type { Difficulty, Method, QuestionType, Skill } from '../math/types'
 
 /** Đánh dấu số cần tô màu trong lời giải. */
@@ -256,12 +257,15 @@ export const vi = {
     spot_wrong: { name: 'Phát hiện phép tính sai', instruction: 'Phép tính nào bị sai?' },
     derive_nearby: { name: 'Suy luận từ phép tính gần đó', instruction: 'Dùng điều đã biết để tính nhanh!' },
     ...pattern.types,
+    ...thinking.types,
   } as Record<QuestionType | 'missing_operator' | 'inverse_operator', { name: string; instruction: string }>,
 
   known: (e: string) => `Biết: ${e}`,
 
   /** Lâu Đài Logic: tên dạng bài, gợi ý, lời giải (xem vi-pattern.ts). */
   pattern,
+  /** Bài tư duy giải toán (xem vi-thinking.ts). */
+  thinking,
 
   /** Mẫu câu gợi ý theo dạng bài: ngắn, cụ thể, chỉ ra bước đầu tiên nên làm. */
   hints: {

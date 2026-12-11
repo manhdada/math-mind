@@ -4,6 +4,20 @@ import { addSub100, addSub20, chainAdd, compareWays, makeTarget, missingNumber, 
 import type { Generator } from './generators/common'
 import { deriveNearby, divisionTable, inverseOp, missingFactor, spotWrong, timesTable } from './generators/muldiv'
 import { alternating, growShrink, missingInSeq, nextInSeq, oddOneOut, shapePattern } from './generators/pattern'
+import {
+  betterCastle,
+  betterForest,
+  betterVillage,
+  bugCastle,
+  bugForest,
+  bugVillage,
+  buildCastle,
+  buildForest,
+  buildVillage,
+  strategyCastle,
+  strategyForest,
+  strategyVillage,
+} from './generators/thinking'
 import { normalizeSymbol } from './format'
 import type { Difficulty, Question, QuestionType, Rng, Skill } from './types'
 
@@ -30,6 +44,18 @@ export const GENERATORS: Record<QuestionType, Generator> = {
   alternating,
   shape_pattern: shapePattern,
   odd_one_out: oddOneOut,
+  strategy_village: strategyVillage,
+  build_village: buildVillage,
+  better_village: betterVillage,
+  bug_village: bugVillage,
+  strategy_forest: strategyForest,
+  build_forest: buildForest,
+  better_forest: betterForest,
+  bug_forest: bugForest,
+  strategy_castle: strategyCastle,
+  build_castle: buildCastle,
+  better_castle: betterCastle,
+  bug_castle: bugCastle,
 }
 
 export const QUESTION_TYPES = Object.keys(GENERATORS) as QuestionType[]
@@ -54,7 +80,35 @@ export const TYPE_SKILL: Record<QuestionType, Skill> = {
   alternating: 'pattern',
   shape_pattern: 'pattern',
   odd_one_out: 'pattern',
+  strategy_village: 'addsub',
+  build_village: 'addsub',
+  better_village: 'addsub',
+  bug_village: 'addsub',
+  strategy_forest: 'muldiv',
+  build_forest: 'muldiv',
+  better_forest: 'muldiv',
+  bug_forest: 'muldiv',
+  strategy_castle: 'pattern',
+  build_castle: 'pattern',
+  better_castle: 'pattern',
+  bug_castle: 'pattern',
 }
+
+/** Các dạng bài tư duy giải toán (xen kẽ trong màn chơi thường). */
+export const THINKING_TYPES: QuestionType[] = [
+  'strategy_village',
+  'build_village',
+  'better_village',
+  'bug_village',
+  'strategy_forest',
+  'build_forest',
+  'better_forest',
+  'bug_forest',
+  'strategy_castle',
+  'build_castle',
+  'better_castle',
+  'bug_castle',
+]
 
 export function typeName(type: QuestionType): string {
   return vi.types[type].name

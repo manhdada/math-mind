@@ -6,6 +6,7 @@ import { createSave } from '../save'
 import { getZone, ZONES } from '../zones'
 import { pickNext, updateTypeStats, type AnswerRecord } from '../../progress/adaptive'
 import { createRng } from '../../math/rng'
+import { THINKING_TYPES, TYPE_SKILL } from '../../math'
 import { loadSave, migrate, writeSave, type KeyValueStore } from '../../storage/storage'
 
 const ans = (outcome: 0 | 1 | 2, type: AnswerRecord['type'] = 'add_sub_20'): AnswerRecord => ({ type, difficulty: 1, outcome, timeMs: 5000, xp: 10 })
@@ -111,7 +112,7 @@ describe('Điều chỉnh độ khó', () => {
     const s = createSave('Bé')
     s.typeStats.add_sub_20 = { attempts: 20, firstTry: 19, correct: 20, rating: 90, totalTimeMs: 0 }
     const stage = getZone('village').stages[2]
-    expect(pickNext(stage, 1, [], s, createRng(1)).difficulty).toBe(3)
+    expect(pickNext(stage, 2, [], s, createRng(1)).difficulty).toBe(3)
   })
   it('chèn câu ôn tập dạng yếu ở gần cuối màn', () => {
     const s = createSave('Bé')
@@ -119,6 +120,23 @@ describe('Điều chỉnh độ khó', () => {
     const stage = getZone('village').stages[0]
     const p = pickNext(stage, stage.questions - 2, [], s, createRng(1))
     expect(p).toMatchObject({ type: 'make_target', review: true })
+  })
+  it('xen kẽ bài tư duy giải toán vào màn thường, không có trong trận Boss', () => {
+    const s = createSave('Bé')
+    for (const zone of ['village', 'forest', 'castle'] as const) {
+      for (const stage of getZone(zone).stages) {
+        const picks = Array.from({ length: stage.questions }, (_, i) => pickNext(stage, i, [], s, createRng(i)))
+        const thinking = picks.filter((p) => THINKING_TYPES.includes(p.type))
+        if (stage.kind === 'boss') {
+          expect(thinking).toHaveLength(0)
+        } else {
+          expect(thinking.length / stage.questions).toBeGreaterThanOrEqual(0.28)
+          expect(thinking.length / stage.questions).toBeLessThanOrEqual(0.45)
+          expect(stage.types).toContain(picks[0].type)
+          for (const p of thinking) expect(TYPE_SKILL[p.type]).toBe(TYPE_SKILL[stage.types[0]])
+        }
+      }
+    }
   })
 })
 

@@ -12,6 +12,8 @@ interface Props {
   disabled?: boolean
   /** Lắng nghe bàn phím vật lý (PC). */
   listenKeyboard?: boolean
+  /** Bàn phím gọn (2 hàng số) để tự làm trong phần giải thích. */
+  compact?: boolean
 }
 
 type KeyDef = { label: string; kind: 'digit' | 'symbol' | 'back' | 'clear'; aria?: string }
@@ -20,7 +22,7 @@ type KeyDef = { label: string; kind: 'digit' | 'symbol' | 'back' | 'clear'; aria
  * Bàn phím toán học tùy chỉnh — không dùng bàn phím hệ thống.
  * Hiển thị đúng các phím cần cho dạng bài hiện tại.
  */
-export function MathKeypad({ config, value, onChange, onSubmit, disabled = false, listenKeyboard = true }: Props) {
+export function MathKeypad({ config, value, onChange, onSubmit, disabled = false, listenKeyboard = true, compact = false }: Props) {
   const symbols: string[] = [...config.operators, ...(config.comparisons ? ['<', '=', '>'] : [])]
   const symbolOnly = !config.digits
 
@@ -109,6 +111,32 @@ export function MathKeypad({ config, value, onChange, onSubmit, disabled = false
     ['1', '2', '3'],
   ]
 
+  const submitKey = (
+    <motion.button
+      type="button"
+      className="key key-submit"
+      whileTap={{ scale: 0.95 }}
+      onPointerDown={(e) => e.preventDefault()}
+      onClick={() => !disabled && value && onSubmit()}
+      disabled={disabled || !value}
+      aria-label="Xác nhận"
+    >
+      ✓
+    </motion.button>
+  )
+
+  if (compact) {
+    return (
+      <div className="keypad keypad-compact" role="group" aria-label="Bàn phím toán học">
+        <div className="keypad-grid keypad-grid-5">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((d) => renderKey({ label: d, kind: 'digit' }))}</div>
+        <div className="keypad-row keypad-actions">
+          {renderKey({ label: '←', kind: 'back', aria: 'Xóa' })}
+          {submitKey}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={`keypad ${symbolOnly ? 'keypad-symbols' : ''}`} role="group" aria-label="Bàn phím toán học">
       {symbols.length > 0 && (
@@ -126,17 +154,7 @@ export function MathKeypad({ config, value, onChange, onSubmit, disabled = false
           {renderKey({ label: '←', kind: 'back', aria: 'Xóa' })}
         </div>
       )}
-      <motion.button
-        type="button"
-        className="key key-submit"
-        whileTap={{ scale: 0.95 }}
-        onPointerDown={(e) => e.preventDefault()}
-        onClick={() => !disabled && value && onSubmit()}
-        disabled={disabled || !value}
-        aria-label="Xác nhận"
-      >
-        ✓
-      </motion.button>
+      {submitKey}
     </div>
   )
 }
