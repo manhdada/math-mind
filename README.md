@@ -63,11 +63,12 @@ thêm tên/hướng dẫn trong `vi-content.ts`, rồi dùng nó trong định n
 - **7 huy hiệu**: Bước chân đầu tiên, Nhà tính nhẩm, Bậc thầy bảng nhân, Tư duy linh hoạt, Chiến binh chính xác, Thợ săn Boss, Chăm chỉ.
 - **Chuỗi ngày** luyện tập (không phạt khi nghỉ), gợi ý nghỉ ngơi sau mỗi 3 màn.
 - **Độ khó thích ứng** (không dùng AI): điểm thành thạo theo dạng bài dựa trên đúng/sai, số lần thử, thời gian; tăng dần trong màn; đúng liên tiếp → khó hơn, sai → dễ hơn; dạng yếu xuất hiện nhiều hơn ở màn trộn; chèn câu ôn tập dạng yếu.
+- **Âm thanh hiệu ứng** tự tạo bằng Web Audio API (không dùng file âm thanh, không vướng bản quyền): bấm phím, đúng, sai, gợi ý, thử cách khác, đánh Boss, Boss xuất hiện/bị hạ, kèn chiến thắng, sao, lên cấp, huy hiệu. Nút loa ở trang chủ để bật/tắt, lựa chọn được ghi nhớ.
 - **Trang Tiến độ**: theo kỹ năng và từng dạng bài, huy hiệu, lịch sử 10 lần chơi gần nhất, gợi ý luyện thêm.
 - **Kiểm thử tự động**: mỗi dạng × mỗi mức độ sinh 400 câu và kiểm tra đáp án, phương án, dữ kiện, từng bước lời giải bằng một bộ tính toán độc lập; ≥300 biến thể; logic sao/XP/huy hiệu/độ khó/lưu trữ.
 
 ## Nội dung chờ mở rộng
 
 - Lâu Đài Logic (nhận biết quy luật) và Hang Biến Hóa (phân tích, biến đổi số); Tháp Trí Tuệ.
-- Âm thanh, lồng tiếng đọc đề cho trẻ nhỏ.
+- Lồng tiếng đọc đề cho trẻ nhỏ.
 - User testing với 2–3 học sinh tiểu học (chưa thực hiện).

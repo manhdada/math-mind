@@ -7,6 +7,7 @@ import { useGame, usePlayer } from '../../state/GameContext'
 import { Mascot } from '../components/Mascot'
 import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
+import { SoundToggle } from '../components/SoundToggle'
 import { Speech } from '../components/Speech'
 import { Star } from '../components/Stars'
 import type { Go } from '../nav'
@@ -22,6 +23,7 @@ export function Home({ go }: { go: Go }) {
 
   return (
     <div className="screen home">
+      <SoundToggle className="home-sound" />
       <motion.h1 className="logo logo-small" initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         {vi.app.name}
       </motion.h1>

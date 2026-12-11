@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import { sfx } from '../../audio/sfx'
 import { normalizeSymbol } from '../../math/format'
 import type { KeypadConfig } from '../../math/types'
 
@@ -31,6 +32,8 @@ export function MathKeypad({ config, value, onChange, onSubmit, disabled = false
     const { value: v, disabled: dis, config: cfg, onChange: change } = latest.current
     if (dis) return
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(8)
+    if (k.kind === 'back' || k.kind === 'clear') sfx.erase()
+    else sfx.tap()
     switch (k.kind) {
       case 'digit':
         if (v.length >= cfg.maxLength) return

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { sfx } from './audio/sfx'
 import { useGame } from './state/GameContext'
 import type { Screen } from './ui/nav'
 import { Home } from './ui/screens/Home'
@@ -18,6 +19,17 @@ export default function App() {
   const { save } = useGame()
   const [screen, setScreen] = useState<Screen>(save ? { name: 'home' } : { name: 'onboarding' })
   const sessionLevels = useRef(0)
+
+  // Tiếng "tách" cho mọi nút điều hướng (bàn phím, đáp án, gợi ý có âm thanh riêng).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const btn = (e.target as HTMLElement).closest?.('button')
+      if (!btn || btn.disabled || btn.closest('.keypad, .options') || btn.matches('.hint-btn, .btn-alt, .sound-toggle')) return
+      sfx.click()
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [])
   const go = (s: Screen) => {
     setScreen(s)
     window.scrollTo(0, 0)

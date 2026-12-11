@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { sfx } from '../../audio/sfx'
 import { randomLine, vi } from '../../content/vi-content'
 import { answerXp, type LevelOutcome } from '../../game/rewards'
 import { getStage, getZone, stageTitle } from '../../game/zones'
@@ -86,6 +87,14 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   }, [isBoss, phase, quitOpen])
 
   useEffect(() => {
+    if (isBoss) sfx.bossAppear()
+  }, [isBoss])
+
+  useEffect(() => {
+    if (isBoss && phase === 'answer' && timeLeft > 0 && timeLeft <= 10) sfx.tick()
+  }, [isBoss, phase, timeLeft])
+
+  useEffect(() => {
     if (isBoss && timeLeft === 0 && !timeUpShown.current && phase === 'answer') {
       timeUpShown.current = true
       setSpeech({ text: vi.boss.timeUp, tone: 'hint' })
@@ -109,12 +118,16 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
       setMood('happy')
       setPulse((p) => p + 1)
       setSpeech({ text: isBoss ? randomLine(vi.boss.hit) : randomLine(vi.feedback.correct), tone: 'good' })
+      if (isBoss) sfx.bossHit()
+      sfx.correct()
       if (isBoss) {
         setHp((h) => Math.max(0, h - 1))
         setHits((h) => h + 1)
       }
       setPhase('explain')
     } else if (attempt === 1) {
+      if (isBoss) sfx.bossMiss()
+      else sfx.wrong()
       setAttempt(2)
       setInput('')
       setStatus('wrong')
@@ -126,6 +139,7 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
       setSpeech({ text: `${isBoss ? randomLine(vi.boss.miss) : randomLine(vi.feedback.wrong)} ${q.hint}`, tone: 'hint' })
     } else {
       record(0)
+      sfx.wrong()
       setStatus('revealed')
       setMood('think')
       setSpeech({ text: vi.feedback.revealed, tone: 'normal' })
@@ -135,6 +149,7 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
 
   const showHint = () => {
     if (phase !== 'answer') return
+    sfx.hint()
     if (hintLevel === 0) {
       setHintLevel(1)
       setSpeech({ text: q.hint, tone: 'hint' })
@@ -148,6 +163,7 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   }
 
   const tryAnother = () => {
+    sfx.whoosh()
     setMethodIdx((i) => (i + 1) % q.methods.length)
     if (!altThisQ) {
       setAltThisQ(true)
@@ -161,7 +177,10 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
     if (phase !== 'explain') return
     if (finished) {
       setPhase('ending')
-      if (isBoss) setDefeated(true)
+      if (isBoss) {
+        setDefeated(true)
+        sfx.bossDown()
+      }
       const outcome = completeLevel({ stageId, answers, altViews, withinTime: isBoss ? timeLeft > 0 : undefined })
       setTimeout(() => onFinish(outcome), isBoss ? 1100 : 250)
       return

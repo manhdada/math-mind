@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { sfx } from '../../audio/sfx'
 import { randomLine, vi } from '../../content/vi-content'
 import { getBadge } from '../../game/badges'
 import type { LevelOutcome } from '../../game/rewards'
@@ -16,6 +17,17 @@ export function RewardScreen({ outcome, rest, go }: { outcome: LevelOutcome; res
   const encouragement = useMemo(() => randomLine(vi.reward.encouragement), [])
   const labels = [vi.reward.star1, vi.reward.star2, vi.reward.star3]
 
+  // Chuỗi âm thanh khớp với hiệu ứng: kèn chiến thắng, từng ngôi sao, lên cấp, huy hiệu.
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = []
+    const at = (ms: number, f: () => void) => timers.push(setTimeout(f, ms))
+    at(0, sfx.fanfare)
+    outcome.starFlags.forEach((on, i) => on && at(900 + i * 350, () => sfx.star(i)))
+    if (outcome.levelAfter > outcome.levelBefore) at(2100, sfx.levelUp)
+    outcome.newBadges.forEach((_, i) => at(2900 + i * 500, sfx.badge))
+    return () => timers.forEach(clearTimeout)
+  }, [outcome])
+
   return (
     <div className="screen screen-center reward">
       <Confetti count={outcome.stars * 20 + 10} />
@@ -27,7 +39,7 @@ export function RewardScreen({ outcome, rest, go }: { outcome: LevelOutcome; res
       <div className="reward-stars">
         {[0, 1, 2].map((i) => (
           <div key={i} className={`reward-star ${i === 1 ? 'reward-star-mid' : ''}`}>
-            <Star filled={outcome.starFlags[i]} size={i === 1 ? 84 : 66} animate delay={0.3 + i * 0.35} />
+            <Star filled={outcome.starFlags[i]} size={i === 1 ? 84 : 66} animate delay={0.9 + i * 0.35} />
           </div>
         ))}
       </div>
@@ -39,7 +51,7 @@ export function RewardScreen({ outcome, rest, go }: { outcome: LevelOutcome; res
         ))}
       </ul>
 
-      <motion.div className="card reward-card" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.2 }}>
+      <motion.div className="card reward-card" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 2 }}>
         <div className="reward-xp">{vi.reward.xpGained(outcome.xp.total)}</div>
         <div className="reward-line">{vi.reward.correctCount(outcome.correctFirst, outcome.total)}</div>
         {outcome.isBoss && (
@@ -53,7 +65,7 @@ export function RewardScreen({ outcome, rest, go }: { outcome: LevelOutcome; res
         {outcome.newBadges.map((id, i) => {
           const b = getBadge(id)
           return (
-            <motion.div key={id} className="new-badge" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.6 + i * 0.3, type: 'spring' }}>
+            <motion.div key={id} className="new-badge" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.9 + i * 0.5, type: 'spring' }}>
               <span className="badge-medal" style={{ background: b.color }}>
                 🏅
               </span>

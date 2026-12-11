@@ -44,6 +44,8 @@ export const vi = {
     stars: 'Sao',
     streak: 'Chuỗi ngày',
     days: (n: N) => `${fmt(n)} ngày`,
+    soundOn: 'Đang bật âm thanh',
+    soundOff: 'Đang tắt âm thanh',
   },
 
   onboarding: {
