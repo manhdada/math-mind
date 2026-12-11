@@ -1,0 +1,72 @@
+// Kiểu dữ liệu dùng chung cho bộ máy toán học.
+
+export type Skill = 'addsub' | 'muldiv'
+
+export type QuestionType =
+  // Nhóm 1 — Làng Số Học
+  | 'add_sub_20'
+  | 'add_sub_100'
+  | 'make_target'
+  | 'chain_add'
+  | 'round_adjust'
+  | 'missing_number'
+  | 'compare_ways'
+  // Nhóm 2 — Rừng Phép Nhân
+  | 'times_table'
+  | 'division_table'
+  | 'missing_factor'
+  | 'inverse_op'
+  | 'spot_wrong'
+  | 'derive_nearby'
+
+export type Difficulty = 1 | 2 | 3
+
+/** Ký hiệu phép tính hiển thị theo chuẩn toán học. */
+export type Operator = '+' | '−' | '×' | '÷'
+export type Comparison = '<' | '>' | '='
+
+/** Một phần tử của biểu thức hiển thị. `BLANK` là ô trẻ cần điền. */
+export const BLANK = '__' as const
+export type Token = string
+
+export type AnswerKind = 'number' | 'operator' | 'compare' | 'choice'
+
+export interface KeypadConfig {
+  digits: boolean
+  operators: Operator[]
+  comparisons: boolean
+  /** Số ký tự tối đa trẻ có thể nhập. */
+  maxLength: number
+}
+
+export interface Method {
+  title: string
+  steps: string[]
+}
+
+export interface Question {
+  id: string
+  /** Chữ ký nội dung câu hỏi, dùng để tránh lặp và đếm biến thể. */
+  key: string
+  skill: Skill
+  type: QuestionType
+  difficulty: Difficulty
+  /** Lời hướng dẫn ngắn phía trên câu hỏi. */
+  instruction: string
+  /** Dữ kiện phụ, ví dụ "Biết 6 × 7 = 42". */
+  context?: string[]
+  /** Biểu thức hiển thị, có đúng một BLANK (trừ dạng chọn đáp án). */
+  equation: Token[]
+  answerKind: AnswerKind
+  /** Đáp án chuẩn: số dạng chuỗi ("85"), ký hiệu ("×", ">") hoặc chỉ số lựa chọn ("2"). */
+  answer: string
+  /** Các phương án lựa chọn (không trùng, luôn chứa đáp án). */
+  options: string[]
+  keypad: KeypadConfig
+  hint: string
+  /** methods[0] là cách giải chính, phần còn lại là "Thử cách khác". */
+  methods: Method[]
+  xp: number
+}
+
+export type Rng = () => number

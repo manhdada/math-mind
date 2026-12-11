@@ -1,0 +1,81 @@
+// Bộ máy toán học: đăng ký dạng bài, sinh câu hỏi, kiểm tra đáp án.
+import { vi } from '../content/vi-content'
+import { addSub100, addSub20, chainAdd, compareWays, makeTarget, missingNumber, roundAdjust } from './generators/addsub'
+import type { Generator } from './generators/common'
+import { deriveNearby, divisionTable, inverseOp, missingFactor, spotWrong, timesTable } from './generators/muldiv'
+import { normalizeSymbol } from './format'
+import type { Difficulty, Question, QuestionType, Rng, Skill } from './types'
+
+export * from './types'
+export { fmt } from './format'
+
+export const GENERATORS: Record<QuestionType, Generator> = {
+  add_sub_20: addSub20,
+  add_sub_100: addSub100,
+  make_target: makeTarget,
+  chain_add: chainAdd,
+  round_adjust: roundAdjust,
+  missing_number: missingNumber,
+  compare_ways: compareWays,
+  times_table: timesTable,
+  division_table: divisionTable,
+  missing_factor: missingFactor,
+  inverse_op: inverseOp,
+  spot_wrong: spotWrong,
+  derive_nearby: deriveNearby,
+}
+
+export const QUESTION_TYPES = Object.keys(GENERATORS) as QuestionType[]
+
+export const TYPE_SKILL: Record<QuestionType, Skill> = {
+  add_sub_20: 'addsub',
+  add_sub_100: 'addsub',
+  make_target: 'addsub',
+  chain_add: 'addsub',
+  round_adjust: 'addsub',
+  missing_number: 'addsub',
+  compare_ways: 'addsub',
+  times_table: 'muldiv',
+  division_table: 'muldiv',
+  missing_factor: 'muldiv',
+  inverse_op: 'muldiv',
+  spot_wrong: 'muldiv',
+  derive_nearby: 'muldiv',
+}
+
+export function typeName(type: QuestionType): string {
+  return vi.types[type].name
+}
+
+/**
+ * Sinh một câu hỏi. `avoid` chứa chữ ký các câu đã ra trong phiên để hạn chế lặp lại.
+ */
+export function generateQuestion(type: QuestionType, difficulty: Difficulty, rng: Rng, avoid?: Set<string>): Question {
+  const gen = GENERATORS[type]
+  let fallback: Question | null = null
+  for (let i = 0; i < 60; i++) {
+    const q = gen(rng, difficulty)
+    if (!q) continue
+    if (!avoid || !avoid.has(q.key)) return q
+    fallback ??= q
+  }
+  if (fallback) return fallback
+  throw new Error(`Không sinh được câu hỏi cho dạng ${type}`)
+}
+
+/** Chuẩn hóa câu trả lời của trẻ để so sánh với đáp án. */
+export function normalizeAnswer(q: Question, input: string): string {
+  const raw = input.trim()
+  if (q.answerKind === 'number') {
+    if (!/^\d+$/.test(raw)) return raw
+    return String(parseInt(raw, 10))
+  }
+  if (q.answerKind === 'operator' || q.answerKind === 'compare') {
+    return normalizeSymbol(raw) ?? raw
+  }
+  return raw
+}
+
+export function checkAnswer(q: Question, input: string): boolean {
+  return normalizeAnswer(q, input) === q.answer
+}
