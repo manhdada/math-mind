@@ -54,7 +54,7 @@ export function ProgressScreen({ go }: { go: Go }) {
       </section>
 
       <h2 className="section-title">{vi.progress.skillsTitle}</h2>
-      {(['addsub', 'muldiv'] as Skill[]).map((skill) => {
+      {(['addsub', 'muldiv', 'pattern'] as Skill[]).map((skill) => {
         const r = skillRating(save, skill)
         const zone = openZones.find((z) => z.stages[0].types.some((t) => TYPE_SKILL[t] === skill))!
         const zDone = zone.stages.filter((s) => save.stages[s.id]?.completed).length

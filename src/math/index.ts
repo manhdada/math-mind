@@ -3,6 +3,7 @@ import { vi } from '../content/vi-content'
 import { addSub100, addSub20, chainAdd, compareWays, makeTarget, missingNumber, roundAdjust } from './generators/addsub'
 import type { Generator } from './generators/common'
 import { deriveNearby, divisionTable, inverseOp, missingFactor, spotWrong, timesTable } from './generators/muldiv'
+import { alternating, growShrink, missingInSeq, nextInSeq, oddOneOut, shapePattern } from './generators/pattern'
 import { normalizeSymbol } from './format'
 import type { Difficulty, Question, QuestionType, Rng, Skill } from './types'
 
@@ -23,6 +24,12 @@ export const GENERATORS: Record<QuestionType, Generator> = {
   inverse_op: inverseOp,
   spot_wrong: spotWrong,
   derive_nearby: deriveNearby,
+  next_in_seq: nextInSeq,
+  missing_in_seq: missingInSeq,
+  grow_shrink: growShrink,
+  alternating,
+  shape_pattern: shapePattern,
+  odd_one_out: oddOneOut,
 }
 
 export const QUESTION_TYPES = Object.keys(GENERATORS) as QuestionType[]
@@ -41,6 +48,12 @@ export const TYPE_SKILL: Record<QuestionType, Skill> = {
   inverse_op: 'muldiv',
   spot_wrong: 'muldiv',
   derive_nearby: 'muldiv',
+  next_in_seq: 'pattern',
+  missing_in_seq: 'pattern',
+  grow_shrink: 'pattern',
+  alternating: 'pattern',
+  shape_pattern: 'pattern',
+  odd_one_out: 'pattern',
 }
 
 export function typeName(type: QuestionType): string {

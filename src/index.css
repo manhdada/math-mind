@@ -1341,3 +1341,84 @@ p {
     animation: none !important;
   }
 }
+
+/* ---------- Lâu Đài Logic: dãy số, dãy hình ---------- */
+.equation-seq {
+  display: grid;
+  justify-content: center;
+  font-size: 26px;
+  gap: 6px;
+  row-gap: 10px;
+}
+
+.seq-dense {
+  font-size: 22px;
+  gap: 5px;
+}
+
+.seq-dense .seq-item {
+  min-width: 40px !important;
+  width: auto;
+  height: 46px !important;
+  padding: 0 4px !important;
+}
+
+.equation-seq .seq-item {
+  min-width: 46px;
+  height: 50px;
+  padding: 0 6px;
+  border-radius: 16px;
+  background: #f1edff;
+  box-shadow: 0 3px 0 #d6ccff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equation-seq .blank.seq-item {
+  background: #eef6ff;
+  box-shadow: none;
+  border-width: 3px;
+}
+
+.equation-seq .blank-correct.seq-item {
+  background: #e3fbe9;
+}
+
+.equation-seq .blank-revealed.seq-item {
+  background: #fff4d6;
+}
+
+.equation-shapes {
+  gap: 6px;
+}
+
+.equation-shapes .seq-item {
+  min-width: 44px;
+  width: 44px;
+  height: 46px;
+  padding: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 0 #e3defa;
+}
+
+.shape-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.method-steps .shape-icon,
+.explain-result .shape-icon {
+  margin: 0 1px;
+  position: relative;
+  top: -2px;
+}
+
+.options-shapes .option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}

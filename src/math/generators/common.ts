@@ -65,6 +65,7 @@ interface BuildArgs {
   keypad: KeypadConfig
   hint: string
   methods: Method[]
+  layout?: 'sequence'
 }
 
 let counter = 0
@@ -88,6 +89,7 @@ export function build(args: BuildArgs): Question {
     hint: args.hint,
     methods: args.methods,
     xp: XP_BY_DIFFICULTY[args.difficulty],
+    ...(args.layout ? { layout: args.layout } : {}),
   }
 }
 

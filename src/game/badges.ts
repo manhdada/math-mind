@@ -24,6 +24,7 @@ const def = (id: string, color: string, earned: BadgeDef['earned'], progress: Ba
 
 const completedCount = (s: SaveData) => Object.values(s.stages).filter((r) => r.completed).length
 const forest3Stars = (s: SaveData) => getZone('forest').stages.filter((st) => (s.stages[st.id]?.stars ?? 0) >= 3).length
+const castle3Stars = (s: SaveData) => getZone('castle').stages.filter((st) => (s.stages[st.id]?.stars ?? 0) >= 3).length
 
 export const BADGES: BadgeDef[] = [
   def('first_steps', '#feca57', (s) => completedCount(s) >= 1, (s) => [Math.min(1, completedCount(s)), 1]),
@@ -38,6 +39,12 @@ export const BADGES: BadgeDef[] = [
   def('accuracy_warrior', '#eb3b5a', (s) => s.counters.perfectLevels >= 5, (s) => [Math.min(5, s.counters.perfectLevels), 5]),
   def('boss_hunter', '#4b7bec', (s) => s.counters.bossesDefeated >= 1, (s) => [Math.min(1, s.counters.bossesDefeated), 1]),
   def('streak_3', '#0fb9b1', (s) => s.streak.current >= 3, (s) => [Math.min(3, s.streak.current), 3]),
+  def(
+    'logic_detective',
+    '#8854d0',
+    (s) => castle3Stars(s) === getZone('castle').stages.length,
+    (s) => [castle3Stars(s), getZone('castle').stages.length],
+  ),
 ]
 
 /** Trao các huy hiệu mới đạt được; trả về danh sách id huy hiệu mới. */

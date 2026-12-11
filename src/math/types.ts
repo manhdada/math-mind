@@ -1,6 +1,6 @@
 // Kiểu dữ liệu dùng chung cho bộ máy toán học.
 
-export type Skill = 'addsub' | 'muldiv'
+export type Skill = 'addsub' | 'muldiv' | 'pattern'
 
 export type QuestionType =
   // Nhóm 1 — Làng Số Học
@@ -18,6 +18,13 @@ export type QuestionType =
   | 'inverse_op'
   | 'spot_wrong'
   | 'derive_nearby'
+  // Nhóm 3 — Lâu Đài Logic
+  | 'next_in_seq'
+  | 'missing_in_seq'
+  | 'grow_shrink'
+  | 'alternating'
+  | 'shape_pattern'
+  | 'odd_one_out'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -67,6 +74,8 @@ export interface Question {
   /** methods[0] là cách giải chính, phần còn lại là "Thử cách khác". */
   methods: Method[]
   xp: number
+  /** Cách trình bày: 'sequence' hiển thị dãy số / dãy hình thành các ô. */
+  layout?: 'sequence'
 }
 
 export type Rng = () => number

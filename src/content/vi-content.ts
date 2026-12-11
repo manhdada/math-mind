@@ -4,6 +4,7 @@
  * Số luôn được định dạng bằng `fmt` (dấu chấm hàng nghìn: 1.200).
  */
 import { expr, fmt } from '../math/format'
+import { pattern } from './vi-pattern'
 import type { Difficulty, Method, QuestionType, Skill } from '../math/types'
 
 /** Đánh dấu số cần tô màu trong lời giải. */
@@ -197,6 +198,8 @@ export const vi = {
       village2: 'Rồng Cộng Trừ',
       forest1: 'Nhện Tám Chân',
       forest2: 'Cú Vua Rừng Rậm',
+      castle1: 'Phù Thủy Mê Cung',
+      castle2: 'Rồng Câu Đố',
     } as Record<string, string>,
     defeated: (name: string) => `Bạn đã hạ gục ${name}!`,
   },
@@ -221,6 +224,7 @@ export const vi = {
   skills: {
     addsub: 'Cộng trừ và tính nhẩm',
     muldiv: 'Bảng nhân và bảng chia',
+    pattern: 'Nhận biết quy luật',
   } satisfies Record<Skill, string>,
 
   badges: {
@@ -231,6 +235,7 @@ export const vi = {
     accuracy_warrior: { name: 'Chiến binh chính xác', desc: '5 màn liên tiếp không sai câu nào' },
     boss_hunter: { name: 'Thợ săn Boss', desc: 'Hạ gục Boss đầu tiên' },
     streak_3: { name: 'Chăm chỉ', desc: 'Luyện tập 3 ngày liên tiếp' },
+    logic_detective: { name: 'Thám tử quy luật', desc: 'Đạt 3 sao toàn bộ Lâu Đài Logic' },
   } as Record<string, { name: string; desc: string }>,
 
   /** Tên và lời hướng dẫn cho từng dạng bài. */
@@ -250,9 +255,13 @@ export const vi = {
     inverse_operator: { name: 'Tìm dấu phép tính', instruction: 'Điền dấu phép tính đúng!' },
     spot_wrong: { name: 'Phát hiện phép tính sai', instruction: 'Phép tính nào bị sai?' },
     derive_nearby: { name: 'Suy luận từ phép tính gần đó', instruction: 'Dùng điều đã biết để tính nhanh!' },
+    ...pattern.types,
   } as Record<QuestionType | 'missing_operator' | 'inverse_operator', { name: string; instruction: string }>,
 
   known: (e: string) => `Biết: ${e}`,
+
+  /** Lâu Đài Logic: tên dạng bài, gợi ý, lời giải (xem vi-pattern.ts). */
+  pattern,
 
   /** Mẫu câu gợi ý theo dạng bài: ngắn, cụ thể, chỉ ra bước đầu tiên nên làm. */
   hints: {

@@ -99,10 +99,30 @@ const FOREST_STAGES = buildStages(
   ],
 )
 
+const CASTLE_STAGES = buildStages(
+  'castle',
+  [
+    [['next_in_seq'], 1, 5],
+    [['shape_pattern'], 1, 6],
+    [['missing_in_seq'], 1, 6],
+    [['odd_one_out'], 1, 6],
+    [['alternating'], 1, 6],
+    [['grow_shrink'], 2, 6],
+    [['next_in_seq', 'missing_in_seq'], 2, 7],
+    [['shape_pattern', 'odd_one_out'], 3, 7],
+    [['alternating', 'next_in_seq'], 3, 7],
+    [['missing_in_seq', 'grow_shrink', 'alternating'], 3, 8],
+  ],
+  [
+    [['next_in_seq', 'shape_pattern', 'missing_in_seq', 'odd_one_out', 'alternating'], 2, 8],
+    [['next_in_seq', 'missing_in_seq', 'grow_shrink', 'alternating', 'shape_pattern', 'odd_one_out'], 3, 10],
+  ],
+)
+
 export const ZONES: Zone[] = [
   { id: 'village', status: 'open', ...vi.zones.village, colors: ['#ffe29a', '#ff9f43'], stages: VILLAGE_STAGES },
   { id: 'forest', status: 'open', ...vi.zones.forest, colors: ['#b8f2c9', '#20bf6b'], stages: FOREST_STAGES },
-  { id: 'castle', status: 'locked', ...vi.zones.castle, colors: ['#d6c8ff', '#8854d0'], stages: [] },
+  { id: 'castle', status: 'open', ...vi.zones.castle, colors: ['#d6c8ff', '#8854d0'], stages: CASTLE_STAGES },
   { id: 'cave', status: 'locked', ...vi.zones.cave, colors: ['#bde4ff', '#2d98da'], stages: [] },
   { id: 'tower', status: 'soon', ...vi.zones.tower, colors: ['#e3e3e3', '#8a8a8a'], stages: [] },
 ]

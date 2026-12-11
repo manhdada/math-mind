@@ -34,6 +34,8 @@ src/
   math/                   Bộ máy toán học
     generators/addsub.ts    7 dạng bài cộng trừ (Làng Số Học)
     generators/muldiv.ts    6 dạng bài nhân chia (Rừng Phép Nhân)
+    generators/pattern.ts   6 dạng bài quy luật (Lâu Đài Logic)
+    shapes.ts               Hình và màu cho bài quy luật (token "@circle-red", vẽ bằng SVG)
     index.ts                Đăng ký dạng bài, sinh câu hỏi, kiểm tra đáp án
     format.ts               Định dạng số kiểu Việt Nam (1.200), ký hiệu × ÷ −
     __tests__/              Kiểm thử bộ sinh câu hỏi (bộ tính toán độc lập)
@@ -50,17 +52,18 @@ thêm tên/hướng dẫn trong `vi-content.ts`, rồi dùng nó trong định n
 
 ## Chức năng đã hoàn thành
 
-- **Thế giới:** Làng Số Học và Rừng Phép Nhân chơi được; Lâu Đài Logic, Hang Biến Hóa hiển thị khóa ("Sắp mở"); Tháp Trí Tuệ hiển thị mờ ("Sắp ra mắt").
+- **Thế giới:** Làng Số Học, Rừng Phép Nhân và Lâu Đài Logic chơi được; Hang Biến Hóa hiển thị khóa ("Sắp mở"); Tháp Trí Tuệ hiển thị mờ ("Sắp ra mắt").
 - **Màn chơi:** mỗi khu vực 10 màn thường (5–8 câu) + 2 Boss (sau màn 5 và 10). Màn sau mở khi xong màn trước.
-- **13 dạng bài**, sinh tự động, mỗi lần chơi khác nhau:
+- **19 dạng bài**, sinh tự động, mỗi lần chơi khác nhau:
   - Cộng trừ: phạm vi 20, phạm vi 100, tìm số tạo thành 10/20/50/100, cộng nhiều số, làm tròn rồi điều chỉnh, tìm số/dấu còn thiếu, so sánh hai cách tính.
   - Nhân chia: bảng nhân 2–9, bảng chia, điền thừa số, phép tính ngược (cả điền dấu), phát hiện phép tính sai, suy luận từ phép tính gần đó.
+  - Quy luật: tìm số tiếp theo (cộng/trừ đều, gấp đôi, bước nhảy tăng dần), tìm số còn thiếu trong dãy, nhận biết quy luật tăng/giảm, quy luật xen kẽ (nhóm lặp, bước nhảy thay phiên, hai dãy đan xen), quy luật hình và màu, tìm hình hoặc số khác biệt. Kiểm thử bằng bộ giải độc lập để chắc chắn mỗi câu chỉ có một đáp án.
 - **Gợi ý, giải thích từng bước và "Thử cách khác"**: mọi câu có ít nhất 2 cách giải (ví dụ 49 + 36: làm tròn, chuyển bớt, tách hàng chục).
 - **Bàn phím toán học tự xây**: số 0–9 lớn, hàng dấu + − × ÷ hoặc < = > hiện theo dạng bài, Xóa (←), Xóa hết (C), Xác nhận (✓). Không bật bàn phím hệ thống. Trên PC dùng phím số, Enter, Backspace, Esc, + - * / < > =.
 - **Phản hồi**: sai lần 1 → Bíp động viên và đưa gợi ý; bấm Gợi ý lần 2 → hiện 4 đáp án để chọn; sai lần 2 → hiện đáp án và cách làm.
 - **XP, cấp độ, 3 sao/màn** (hoàn thành · đúng ≥80% ngay lần đầu · xem một cách giải khác).
 - **Boss Challenge**: thanh máu, câu hỏi trộn nhiều dạng, đồng hồ mềm (hết giờ chỉ mất thưởng tốc độ), hiệu ứng trúng đòn và hạ Boss.
-- **7 huy hiệu**: Bước chân đầu tiên, Nhà tính nhẩm, Bậc thầy bảng nhân, Tư duy linh hoạt, Chiến binh chính xác, Thợ săn Boss, Chăm chỉ.
+- **8 huy hiệu**: Bước chân đầu tiên, Nhà tính nhẩm, Bậc thầy bảng nhân, Thám tử quy luật, Tư duy linh hoạt, Chiến binh chính xác, Thợ săn Boss, Chăm chỉ.
 - **Chuỗi ngày** luyện tập (không phạt khi nghỉ), gợi ý nghỉ ngơi sau mỗi 3 màn.
 - **Độ khó thích ứng** (không dùng AI): điểm thành thạo theo dạng bài dựa trên đúng/sai, số lần thử, thời gian; tăng dần trong màn; đúng liên tiếp → khó hơn, sai → dễ hơn; dạng yếu xuất hiện nhiều hơn ở màn trộn; chèn câu ôn tập dạng yếu.
 - **Âm thanh hiệu ứng** tự tạo bằng Web Audio API (không dùng file âm thanh, không vướng bản quyền): bấm phím, đúng, sai, gợi ý, thử cách khác, đánh Boss, Boss xuất hiện/bị hạ, kèn chiến thắng, sao, lên cấp, huy hiệu. Nút loa ở trang chủ để bật/tắt, lựa chọn được ghi nhớ.

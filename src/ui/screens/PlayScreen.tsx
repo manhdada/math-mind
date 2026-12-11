@@ -15,7 +15,8 @@ import { MathKeypad } from '../components/MathKeypad'
 import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
 import { Speech } from '../components/Speech'
-import { StepText } from '../components/StepText'
+import { StepText, TokenText } from '../components/StepText'
+import { isShapeToken } from '../../math/shapes'
 
 interface Props {
   stageId: string
@@ -226,6 +227,10 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   const method = q.methods[methodIdx]
   const isChoiceQ = q.answerKind === 'choice'
   const showOptions = isChoiceQ || choiceMode
+  const answerText = isChoiceQ ? q.options[Number(q.answer)] : q.answer
+  const shapeOptions = q.options.every(isShapeToken)
+  // Phương án ngắn (số, hình) xếp lưới 2 cột; phương án dài (phép tính, câu chữ) xếp một cột.
+  const shortOptions = q.options.every((o) => isShapeToken(o) || /^[\d.]+$/.test(o))
   const mm = Math.floor(timeLeft / 60)
   const ss = String(timeLeft % 60).padStart(2, '0')
 
@@ -295,9 +300,18 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
               {c}
             </div>
           ))}
-          {!isChoiceQ && <Equation tokens={q.equation} value={input} status={status} reveal={q.answer} shake={shake} />}
+          {q.equation.length > 0 && (
+            <Equation
+              tokens={q.equation}
+              layout={q.layout}
+              value={isChoiceQ ? (status === 'correct' ? answerText : '') : input}
+              status={status}
+              reveal={answerText}
+              shake={shake}
+            />
+          )}
           {showOptions && (
-            <div className={`options ${isChoiceQ ? 'options-list' : 'options-grid'}`}>
+            <div className={`options ${!isChoiceQ || shortOptions ? 'options-grid' : 'options-list'} ${shapeOptions ? 'options-shapes' : ''}`}>
               {q.options.map((o, i) => {
                 const value = isChoiceQ ? String(i) : o
                 const isAnswer = value === q.answer
@@ -314,7 +328,7 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
                       submit(value)
                     }}
                   >
-                    {o}
+                    <TokenText text={o} size={44} />
                   </motion.button>
                 )
               })}
@@ -344,7 +358,7 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
                   <b>✓ {speech.text}</b>
                 ) : (
                   <b>
-                    {vi.feedback.correctAnswerIs}: {isChoiceQ ? q.options[Number(q.answer)] : q.answer}
+                    {vi.feedback.correctAnswerIs}: <TokenText text={answerText} size={30} />
                   </b>
                 )}
               </div>

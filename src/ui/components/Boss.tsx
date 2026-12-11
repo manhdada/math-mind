@@ -6,6 +6,8 @@ const LOOKS: Record<string, { body: string; dark: string; horns: boolean; legs?:
   village2: { body: '#ee5253', dark: '#a8323e', horns: true, wings: true },
   forest1: { body: '#8854d0', dark: '#5f27cd', horns: false, legs: true },
   forest2: { body: '#10ac84', dark: '#0a7a5c', horns: false, wings: true },
+  castle1: { body: '#4b7bec', dark: '#3867d6', horns: true, legs: true },
+  castle2: { body: '#a55eea', dark: '#8854d0', horns: true, wings: true },
 }
 
 interface Props {

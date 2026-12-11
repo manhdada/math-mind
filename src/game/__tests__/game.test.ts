@@ -18,8 +18,8 @@ const result = (stageId: string, outcomes: (0 | 1 | 2)[], altViews = 0, extra: P
 
 describe('Thế giới trò chơi', () => {
   it('có 2 khu vực mở, 2 khóa, 1 sắp ra mắt', () => {
-    expect(ZONES.filter((z) => z.status === 'open').map((z) => z.id)).toEqual(['village', 'forest'])
-    expect(ZONES.filter((z) => z.status === 'locked')).toHaveLength(2)
+    expect(ZONES.filter((z) => z.status === 'open').map((z) => z.id)).toEqual(['village', 'forest', 'castle'])
+    expect(ZONES.filter((z) => z.status === 'locked')).toHaveLength(1)
     expect(ZONES.filter((z) => z.status === 'soon')).toHaveLength(1)
   })
   it('mỗi khu vực mở có 10 màn thường và Boss sau màn 5 và 10', () => {

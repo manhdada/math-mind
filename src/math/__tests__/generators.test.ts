@@ -4,6 +4,7 @@ import { createRng } from '../rng'
 import { holds, mathPart } from './evaluate'
 
 const DIFFS: Difficulty[] = [1, 2, 3]
+const ARITH_TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] !== 'pattern')
 const N = 400
 
 function sample(type: (typeof QUESTION_TYPES)[number], d: Difficulty, seed: number, n = N): Question[] {
@@ -16,12 +17,13 @@ function filled(q: Question, answer: string): string {
 }
 
 describe('Bộ sinh câu hỏi', () => {
-  it('có tối thiểu 10 dạng bài, thuộc 2 nhóm kỹ năng', () => {
+  it('có tối thiểu 10 dạng bài, thuộc 3 nhóm kỹ năng', () => {
     expect(QUESTION_TYPES.length).toBeGreaterThanOrEqual(10)
-    expect(new Set(Object.values(TYPE_SKILL))).toEqual(new Set(['addsub', 'muldiv']))
+    expect(new Set(Object.values(TYPE_SKILL))).toEqual(new Set(['addsub', 'muldiv', 'pattern']))
   })
 
-  for (const type of QUESTION_TYPES) {
+  // Dạng bài quy luật được kiểm tra riêng trong pattern.test.ts.
+  for (const type of ARITH_TYPES) {
     for (const d of DIFFS) {
       describe(`${type} — mức ${d}`, () => {
         const qs = sample(type, d, 1000 + d * 17 + type.length)
