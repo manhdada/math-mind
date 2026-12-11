@@ -1,32 +1,73 @@
-# React + TypeScript + Vite
+# MATH MIND — Phiêu lưu cùng những con số
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Ứng dụng luyện tư duy toán học cho học sinh tiểu học (6–11 tuổi), thiết kế như một trò chơi khám phá thế giới.
+Bản MVP 1.0: chạy hoàn toàn trên thiết bị, không cần tài khoản, không quảng cáo, dùng được ngoại tuyến (PWA).
 
-Currently, two official plugins are available:
+## Chạy thử
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Yêu cầu: Node.js 20 trở lên.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # mở http://localhost:5173
+npm test           # chạy bộ kiểm thử tự động (409 test)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Mở trên điện thoại trong cùng mạng Wi-Fi: `npm run dev -- --host`, rồi vào địa chỉ IP máy tính mà Vite in ra.
+
+## Xây dựng bản PWA (cài được, chạy offline)
+
+```bash
+npm run build      # tạo thư mục dist/ kèm service worker và manifest
+npm run preview    # xem thử bản build tại http://localhost:4173
+```
+
+- Đưa thư mục `dist/` lên bất kỳ hosting tĩnh nào có HTTPS (GitHub Pages, Netlify, Vercel, Cloudflare Pages…). Đường dẫn tương đối (`base: './'`) nên chạy được cả ở thư mục con.
+- Mở trang trên điện thoại → menu trình duyệt → **Thêm vào màn hình chính**. Sau lần mở đầu tiên, app chạy được khi không có mạng.
+- Tiến độ lưu trong `localStorage` của trình duyệt trên thiết bị (khóa `mathmind.save`).
+
+## Cấu trúc mã nguồn
+
+```
+src/
+  content/vi-content.ts   Toàn bộ chữ tiếng Việt hiển thị cho trẻ (phản hồi, gợi ý, mẫu lời giải, huy hiệu…)
+  math/                   Bộ máy toán học
+    generators/addsub.ts    7 dạng bài cộng trừ (Làng Số Học)
+    generators/muldiv.ts    6 dạng bài nhân chia (Rừng Phép Nhân)
+    index.ts                Đăng ký dạng bài, sinh câu hỏi, kiểm tra đáp án
+    format.ts               Định dạng số kiểu Việt Nam (1.200), ký hiệu × ÷ −
+    __tests__/              Kiểm thử bộ sinh câu hỏi (bộ tính toán độc lập)
+  game/                   Bộ máy trò chơi: khu vực & màn, XP, sao, cấp độ, huy hiệu, chuỗi ngày
+  progress/adaptive.ts    Bộ máy tiến độ: điểm thành thạo theo dạng bài, chọn độ khó, câu ôn tập
+  storage/storage.ts      Lưu/đọc tiến độ trên thiết bị, có xử lý dữ liệu cũ/hỏng
+  state/GameContext.tsx   Kết nối dữ liệu với giao diện (React context)
+  ui/components/          Nhân vật Bíp, Boss, bàn phím toán học, phép tính, sao, thanh tiến trình…
+  ui/screens/             7 màn hình: Trang chủ, Bản đồ, Chọn màn, Chơi, (Giải thích), Phần thưởng, Tiến độ
+```
+
+Thêm dạng bài mới: viết một hàm `Generator` trong `src/math/generators/`, đăng ký trong `src/math/index.ts`,
+thêm tên/hướng dẫn trong `vi-content.ts`, rồi dùng nó trong định nghĩa màn ở `src/game/zones.ts`. Bộ kiểm thử sẽ tự kiểm tra dạng mới.
+
+## Chức năng đã hoàn thành
+
+- **Thế giới:** Làng Số Học và Rừng Phép Nhân chơi được; Lâu Đài Logic, Hang Biến Hóa hiển thị khóa ("Sắp mở"); Tháp Trí Tuệ hiển thị mờ ("Sắp ra mắt").
+- **Màn chơi:** mỗi khu vực 10 màn thường (5–8 câu) + 2 Boss (sau màn 5 và 10). Màn sau mở khi xong màn trước.
+- **13 dạng bài**, sinh tự động, mỗi lần chơi khác nhau:
+  - Cộng trừ: phạm vi 20, phạm vi 100, tìm số tạo thành 10/20/50/100, cộng nhiều số, làm tròn rồi điều chỉnh, tìm số/dấu còn thiếu, so sánh hai cách tính.
+  - Nhân chia: bảng nhân 2–9, bảng chia, điền thừa số, phép tính ngược (cả điền dấu), phát hiện phép tính sai, suy luận từ phép tính gần đó.
+- **Gợi ý, giải thích từng bước và "Thử cách khác"**: mọi câu có ít nhất 2 cách giải (ví dụ 49 + 36: làm tròn, chuyển bớt, tách hàng chục).
+- **Bàn phím toán học tự xây**: số 0–9 lớn, hàng dấu + − × ÷ hoặc < = > hiện theo dạng bài, Xóa (←), Xóa hết (C), Xác nhận (✓). Không bật bàn phím hệ thống. Trên PC dùng phím số, Enter, Backspace, Esc, + - * / < > =.
+- **Phản hồi**: sai lần 1 → Bíp động viên và đưa gợi ý; bấm Gợi ý lần 2 → hiện 4 đáp án để chọn; sai lần 2 → hiện đáp án và cách làm.
+- **XP, cấp độ, 3 sao/màn** (hoàn thành · đúng ≥80% ngay lần đầu · xem một cách giải khác).
+- **Boss Challenge**: thanh máu, câu hỏi trộn nhiều dạng, đồng hồ mềm (hết giờ chỉ mất thưởng tốc độ), hiệu ứng trúng đòn và hạ Boss.
+- **7 huy hiệu**: Bước chân đầu tiên, Nhà tính nhẩm, Bậc thầy bảng nhân, Tư duy linh hoạt, Chiến binh chính xác, Thợ săn Boss, Chăm chỉ.
+- **Chuỗi ngày** luyện tập (không phạt khi nghỉ), gợi ý nghỉ ngơi sau mỗi 3 màn.
+- **Độ khó thích ứng** (không dùng AI): điểm thành thạo theo dạng bài dựa trên đúng/sai, số lần thử, thời gian; tăng dần trong màn; đúng liên tiếp → khó hơn, sai → dễ hơn; dạng yếu xuất hiện nhiều hơn ở màn trộn; chèn câu ôn tập dạng yếu.
+- **Trang Tiến độ**: theo kỹ năng và từng dạng bài, huy hiệu, lịch sử 10 lần chơi gần nhất, gợi ý luyện thêm.
+- **Kiểm thử tự động**: mỗi dạng × mỗi mức độ sinh 400 câu và kiểm tra đáp án, phương án, dữ kiện, từng bước lời giải bằng một bộ tính toán độc lập; ≥300 biến thể; logic sao/XP/huy hiệu/độ khó/lưu trữ.
+
+## Nội dung chờ mở rộng
+
+- Lâu Đài Logic (nhận biết quy luật) và Hang Biến Hóa (phân tích, biến đổi số); Tháp Trí Tuệ.
+- Âm thanh, lồng tiếng đọc đề cho trẻ nhỏ.
+- User testing với 2–3 học sinh tiểu học (chưa thực hiện).

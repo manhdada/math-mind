@@ -122,6 +122,7 @@ export const vi = {
     chooseAnswer: 'Chọn một đáp án nhé!',
     choiceFallback: 'Mình cho bạn vài đáp án để chọn nhé!',
     points: (n: N) => `${fmt(n)} điểm`,
+    cheer: ['Bạn làm được mà!', 'Suy nghĩ thật kỹ nhé!', 'Mình tin bạn!', 'Thử sức nào!', 'Cố lên nào!', 'Câu này hay lắm đó!'],
   },
 
   feedback: {
