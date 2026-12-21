@@ -1604,3 +1604,33 @@ p {
   height: 46px;
   font-size: 28px;
 }
+
+/* ---------- Vương Quốc Hình ---------- */
+.figure-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: 2px 0 6px;
+}
+
+.geo-figure {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.figure-row .geo-figure {
+  background: #fff;
+  border-radius: 16px;
+}
+
+.method-steps .geo-figure,
+.explain-result .geo-figure {
+  margin: 2px 2px;
+}
+
+.options-shapes .option .geo-figure {
+  max-height: 72px;
+}

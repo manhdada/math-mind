@@ -19,7 +19,7 @@ const result = (stageId: string, outcomes: (0 | 1 | 2)[], altViews = 0, extra: P
 
 describe('Thế giới trò chơi', () => {
   it('có 2 khu vực mở, 2 khóa, 1 sắp ra mắt', () => {
-    expect(ZONES.filter((z) => z.status === 'open').map((z) => z.id)).toEqual(['village', 'forest', 'castle'])
+    expect(ZONES.filter((z) => z.status === 'open').map((z) => z.id)).toEqual(['village', 'forest', 'castle', 'kingdom'])
     expect(ZONES.filter((z) => z.status === 'locked')).toHaveLength(1)
     expect(ZONES.filter((z) => z.status === 'soon')).toHaveLength(1)
   })
@@ -123,7 +123,7 @@ describe('Điều chỉnh độ khó', () => {
   })
   it('xen kẽ bài tư duy giải toán vào màn thường, không có trong trận Boss', () => {
     const s = createSave('Bé')
-    for (const zone of ['village', 'forest', 'castle'] as const) {
+    for (const zone of ['village', 'forest', 'castle', 'kingdom'] as const) {
       for (const stage of getZone(zone).stages) {
         const picks = Array.from({ length: stage.questions }, (_, i) => pickNext(stage, i, [], s, createRng(i)))
         const thinking = picks.filter((p) => THINKING_TYPES.includes(p.type))

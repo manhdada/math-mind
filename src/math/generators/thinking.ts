@@ -16,18 +16,19 @@ const L = T.line
 const X = vi.sol
 const XP_BONUS = 5
 
-type Opt = { text: string; why: string }
-type Good = Opt & { method: Method; build?: BuildStep[] }
+export type Opt = { text: string; why: string }
+export type Good = Opt & { method: Method; build?: BuildStep[] }
 /** Một dòng trong lời giải của bạn; `right` chỉ có ở dòng bị sai. */
-type Line = { text: string; right?: string }
+export type Line = { text: string; right?: string }
 
-interface Base {
+export interface Base {
   skill: Skill
   type: QuestionType
   d: Difficulty
   equation: Token[]
   layout?: 'sequence'
   context?: string[]
+  figure?: string[]
 }
 
 const roundUp = (x: number) => x - (x % 10) + 10
@@ -42,12 +43,12 @@ function finalBlank(steps: BuildStep[]): string | null {
 }
 
 /** Lời giải hoàn chỉnh từ các bước tự xây (điền sẵn đáp án). */
-function filled(steps: BuildStep[]): string[] {
+export function filled(steps: BuildStep[]): string[] {
   return steps.map((s) => (isBlank(s) ? `${s.before}${fmt(Number(s.answer))}${s.after ?? ''}` : s.text))
 }
 
 /** Một số khác `v` một chút, trong khoảng [lo, hi]. */
-function nudge(rng: Rng, v: number, deltas: number[], lo = 0, hi = 100): number | null {
+export function nudge(rng: Rng, v: number, deltas: number[], lo = 0, hi = 100): number | null {
   const c = shuffle(rng, deltas)
     .map((dl) => v + dl)
     .filter((x) => x >= lo && x <= hi && x !== v)
@@ -56,7 +57,7 @@ function nudge(rng: Rng, v: number, deltas: number[], lo = 0, hi = 100): number 
 
 // ---------- Khung chung cho 4 kiểu bài ----------
 
-function strategyQ(rng: Rng, b: Base, good: Good, wrong: Opt[], answer: number, hint = T.hints.strategy): Question | null {
+export function strategyQ(rng: Rng, b: Base, good: Good, wrong: Opt[], answer: number, hint = T.hints.strategy): Question | null {
   const steps = good.build ?? autoBuild(good.method, givenNumbers(b.equation))
   if (blankCount(steps) < 1 || finalBlank(steps) !== String(answer)) return null
   const picked = shuffle(rng, wrong).slice(0, 3)
@@ -69,6 +70,7 @@ function strategyQ(rng: Rng, b: Base, good: Good, wrong: Opt[], answer: number, 
     equation: b.equation,
     layout: b.layout,
     context: b.context,
+    figure: b.figure,
     answerKind: 'choice',
     answer: String(opts.indexOf(good)),
     options: opts.map((o) => o.text),
@@ -80,7 +82,7 @@ function strategyQ(rng: Rng, b: Base, good: Good, wrong: Opt[], answer: number, 
   })
 }
 
-function buildQ(rng: Rng, b: Base, method: Method, alts: Method[], answer: number, steps?: BuildStep[]): Question | null {
+export function buildQ(rng: Rng, b: Base, method: Method, alts: Method[], answer: number, steps?: BuildStep[]): Question | null {
   const bs = steps ?? autoBuild(method, givenNumbers(b.equation))
   if (blankCount(bs) < 2 || finalBlank(bs) !== String(answer)) return null
   return build({
@@ -90,6 +92,7 @@ function buildQ(rng: Rng, b: Base, method: Method, alts: Method[], answer: numbe
     equation: b.equation,
     layout: b.layout,
     context: b.context,
+    figure: b.figure,
     answerKind: 'number',
     answer: String(answer),
     options: numberOptions(rng, answer),
@@ -101,7 +104,7 @@ function buildQ(rng: Rng, b: Base, method: Method, alts: Method[], answer: numbe
   })
 }
 
-function betterQ(rng: Rng, b: Base, slow: Method, fast: Method, slowCount: number): Question | null {
+export function betterQ(rng: Rng, b: Base, slow: Method, fast: Method, slowCount: number): Question | null {
   const fastCount = calcCount(fast, givenNumbers(b.equation))
   if (fastCount < 1 || slowCount <= fastCount + 1) return null
   const fastFirst = coin(rng)
@@ -113,6 +116,7 @@ function betterQ(rng: Rng, b: Base, slow: Method, fast: Method, slowCount: numbe
     equation: b.equation,
     layout: b.layout,
     context: b.context,
+    figure: b.figure,
     answerKind: 'choice',
     answer: fastFirst ? '0' : '1',
     options: [...T.ways],
@@ -124,7 +128,7 @@ function betterQ(rng: Rng, b: Base, slow: Method, fast: Method, slowCount: numbe
   })
 }
 
-function bugQ(rng: Rng, b: Base, lines: Line[], correct: Method): Question | null {
+export function bugQ(rng: Rng, b: Base, lines: Line[], correct: Method): Question | null {
   const options = lines.map((l) => l.text)
   const bad = lines.findIndex((l) => l.right !== undefined)
   if (bad < 0 || new Set(options).size !== options.length) return null
@@ -135,6 +139,7 @@ function bugQ(rng: Rng, b: Base, lines: Line[], correct: Method): Question | nul
     equation: b.equation,
     layout: b.layout,
     context: b.context,
+    figure: b.figure,
     instruction: T.bugIntro(pick(rng, T.friends)),
     answerKind: 'choice',
     answer: String(bad),

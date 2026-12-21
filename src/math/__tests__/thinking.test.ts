@@ -85,6 +85,8 @@ describe('Bài tư duy giải toán', () => {
         const qs = sample(type, d, 3000 + d * 31 + type.length)
         const kind = type.split('_')[0]
         const isCastle = type.endsWith('castle')
+        // Vương Quốc Hình: đáp án được kiểm tra với hình vẽ trong geometry.test.ts.
+        const isKingdom = type.endsWith('kingdom')
 
         it('có hướng dẫn, gợi ý, ít nhất 2 lời giải và thưởng thêm điểm', () => {
           for (const q of qs) {
@@ -124,7 +126,7 @@ describe('Bài tư duy giải toán', () => {
               }
               const fin = finalAnswer(q)
               if (kind === 'build') expect(fin).toBe(q.answer)
-              if (!isCastle) expect(holds(q.equation.map((t) => (t === BLANK ? fin : t)).join(' ')), q.key).toBe(true)
+              if (!isCastle && !isKingdom) expect(holds(q.equation.map((t) => (t === BLANK ? fin : t)).join(' ')), q.key).toBe(true)
             }
           })
         }

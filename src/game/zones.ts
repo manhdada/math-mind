@@ -2,7 +2,7 @@
 import { vi } from '../content/vi-content'
 import type { Difficulty, QuestionType } from '../math/types'
 
-export type ZoneId = 'village' | 'forest' | 'castle' | 'cave' | 'tower'
+export type ZoneId = 'village' | 'forest' | 'castle' | 'cave' | 'kingdom' | 'tower'
 export type ZoneStatus = 'open' | 'locked' | 'soon'
 
 export interface Stage {
@@ -41,6 +41,7 @@ const THINKING: Partial<Record<ZoneId, QuestionType[]>> = {
   village: ['strategy_village', 'build_village', 'better_village', 'bug_village'],
   forest: ['strategy_forest', 'build_forest', 'better_forest', 'bug_forest'],
   castle: ['strategy_castle', 'build_castle', 'better_castle', 'bug_castle'],
+  kingdom: ['strategy_kingdom', 'build_kingdom', 'better_kingdom', 'bug_kingdom'],
 }
 
 function buildStages(zone: ZoneId, normal: StageSpec[], bosses: StageSpec[]): Stage[] {
@@ -129,11 +130,33 @@ const CASTLE_STAGES = buildStages(
   ],
 )
 
+// Vương Quốc Hình: mỗi màn trộn nhiều kiểu tư duy hình học, độ khó tăng dần.
+const KINGDOM_STAGES = buildStages(
+  'kingdom',
+  [
+    [['shape_name'], 1, 5],
+    [['count_sides'], 1, 6],
+    [['angle_type'], 1, 6],
+    [['perimeter'], 1, 6],
+    [['symmetry', 'solid_shape'], 1, 6],
+    [['area', 'odd_shape'], 1, 6],
+    [['shape_name', 'solid_shape', 'angle_type'], 2, 7],
+    [['perimeter', 'area', 'count_shapes'], 2, 7],
+    [['shape_name', 'symmetry', 'odd_shape', 'solid_shape'], 3, 8],
+    [['perimeter', 'area', 'count_shapes', 'count_sides', 'angle_type'], 3, 8],
+  ],
+  [
+    [['shape_name', 'count_sides', 'angle_type', 'perimeter', 'symmetry', 'solid_shape'], 2, 8],
+    [['shape_name', 'count_sides', 'angle_type', 'perimeter', 'symmetry', 'solid_shape', 'area', 'odd_shape', 'count_shapes'], 3, 10],
+  ],
+)
+
 export const ZONES: Zone[] = [
   { id: 'village', status: 'open', ...vi.zones.village, colors: ['#ffe29a', '#ff9f43'], stages: VILLAGE_STAGES },
   { id: 'forest', status: 'open', ...vi.zones.forest, colors: ['#b8f2c9', '#20bf6b'], stages: FOREST_STAGES },
   { id: 'castle', status: 'open', ...vi.zones.castle, colors: ['#d6c8ff', '#8854d0'], stages: CASTLE_STAGES },
   { id: 'cave', status: 'locked', ...vi.zones.cave, colors: ['#bde4ff', '#2d98da'], stages: [] },
+  { id: 'kingdom', status: 'open', ...vi.zones.kingdom, colors: ['#ffd3e8', '#e84393'], stages: KINGDOM_STAGES },
   { id: 'tower', status: 'soon', ...vi.zones.tower, colors: ['#e3e3e3', '#8a8a8a'], stages: [] },
 ]
 

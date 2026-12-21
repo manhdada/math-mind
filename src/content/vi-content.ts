@@ -4,6 +4,7 @@
  * Số luôn được định dạng bằng `fmt` (dấu chấm hàng nghìn: 1.200).
  */
 import { expr, fmt } from '../math/format'
+import { geometry } from './vi-geometry'
 import { pattern } from './vi-pattern'
 import { thinking } from './vi-thinking'
 import type { Difficulty, Method, QuestionType, Skill } from '../math/types'
@@ -97,6 +98,10 @@ export const vi = {
     cave: {
       name: 'Hang Biến Hóa',
       desc: 'Tách ghép và biến đổi số',
+    },
+    kingdom: {
+      name: 'Vương Quốc Hình',
+      desc: 'Hình học, góc, chu vi và diện tích',
     },
     tower: {
       name: 'Tháp Trí Tuệ',
@@ -201,6 +206,8 @@ export const vi = {
       forest2: 'Cú Vua Rừng Rậm',
       castle1: 'Phù Thủy Mê Cung',
       castle2: 'Rồng Câu Đố',
+      kingdom1: 'Rô-bốt Tam Giác',
+      kingdom2: 'Vua Đa Giác',
     } as Record<string, string>,
     defeated: (name: string) => `Bạn đã hạ gục ${name}!`,
   },
@@ -226,6 +233,7 @@ export const vi = {
     addsub: 'Cộng trừ và tính nhẩm',
     muldiv: 'Bảng nhân và bảng chia',
     pattern: 'Nhận biết quy luật',
+    geometry: 'Hình học và không gian',
   } satisfies Record<Skill, string>,
 
   badges: {
@@ -237,6 +245,7 @@ export const vi = {
     boss_hunter: { name: 'Thợ săn Boss', desc: 'Hạ gục Boss đầu tiên' },
     streak_3: { name: 'Chăm chỉ', desc: 'Luyện tập 3 ngày liên tiếp' },
     logic_detective: { name: 'Thám tử quy luật', desc: 'Đạt 3 sao toàn bộ Lâu Đài Logic' },
+    shape_master: { name: 'Kiến trúc sư hình học', desc: 'Đạt 3 sao toàn bộ Vương Quốc Hình' },
   } as Record<string, { name: string; desc: string }>,
 
   /** Tên và lời hướng dẫn cho từng dạng bài. */
@@ -258,6 +267,7 @@ export const vi = {
     derive_nearby: { name: 'Suy luận từ phép tính gần đó', instruction: 'Dùng điều đã biết để tính nhanh!' },
     ...pattern.types,
     ...thinking.types,
+    ...geometry.types,
   } as Record<QuestionType | 'missing_operator' | 'inverse_operator', { name: string; instruction: string }>,
 
   known: (e: string) => `Biết: ${e}`,
@@ -266,6 +276,8 @@ export const vi = {
   pattern,
   /** Bài tư duy giải toán (xem vi-thinking.ts). */
   thinking,
+  /** Vương Quốc Hình: hình học và không gian (xem vi-geometry.ts). */
+  geometry,
 
   /** Mẫu câu gợi ý theo dạng bài: ngắn, cụ thể, chỉ ra bước đầu tiên nên làm. */
   hints: {

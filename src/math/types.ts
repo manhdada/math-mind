@@ -1,6 +1,6 @@
 // Kiểu dữ liệu dùng chung cho bộ máy toán học.
 
-export type Skill = 'addsub' | 'muldiv' | 'pattern'
+export type Skill = 'addsub' | 'muldiv' | 'pattern' | 'geometry'
 
 export type QuestionType =
   // Nhóm 1 — Làng Số Học
@@ -25,6 +25,16 @@ export type QuestionType =
   | 'alternating'
   | 'shape_pattern'
   | 'odd_one_out'
+  // Nhóm 4 — Vương Quốc Hình
+  | 'shape_name'
+  | 'count_sides'
+  | 'angle_type'
+  | 'perimeter'
+  | 'symmetry'
+  | 'solid_shape'
+  | 'area'
+  | 'odd_shape'
+  | 'count_shapes'
   // Bài tư duy giải toán (xen kẽ trong cả 3 khu vực)
   | 'strategy_village'
   | 'build_village'
@@ -38,6 +48,10 @@ export type QuestionType =
   | 'build_castle'
   | 'better_castle'
   | 'bug_castle'
+  | 'strategy_kingdom'
+  | 'build_kingdom'
+  | 'better_kingdom'
+  | 'bug_kingdom'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -99,6 +113,8 @@ export interface Question {
   build?: BuildStep[]
   /** Hai cách giải để so sánh (Cách A, Cách B). */
   panels?: Method[]
+  /** Hình vẽ minh họa (token "{g:...}", xem math/geometry.ts), hiện phía trên phép tính. */
+  figure?: string[]
 }
 
 export type Rng = () => number

@@ -5,7 +5,7 @@ import { holds, mathPart } from './evaluate'
 
 const DIFFS: Difficulty[] = [1, 2, 3]
 // Bài quy luật và bài tư duy giải toán được kiểm tra riêng (pattern.test.ts, thinking.test.ts).
-const ARITH_TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] !== 'pattern' && !THINKING_TYPES.includes(t))
+const ARITH_TYPES = QUESTION_TYPES.filter((t) => TYPE_SKILL[t] !== 'pattern' && TYPE_SKILL[t] !== 'geometry' && !THINKING_TYPES.includes(t))
 const N = 400
 
 function sample(type: (typeof QUESTION_TYPES)[number], d: Difficulty, seed: number, n = N): Question[] {
@@ -18,9 +18,9 @@ function filled(q: Question, answer: string): string {
 }
 
 describe('Bộ sinh câu hỏi', () => {
-  it('có tối thiểu 10 dạng bài, thuộc 3 nhóm kỹ năng', () => {
+  it('có tối thiểu 10 dạng bài, thuộc 4 nhóm kỹ năng', () => {
     expect(QUESTION_TYPES.length).toBeGreaterThanOrEqual(10)
-    expect(new Set(Object.values(TYPE_SKILL))).toEqual(new Set(['addsub', 'muldiv', 'pattern']))
+    expect(new Set(Object.values(TYPE_SKILL))).toEqual(new Set(['addsub', 'muldiv', 'pattern', 'geometry']))
   })
 
   // Dạng bài quy luật được kiểm tra riêng trong pattern.test.ts.

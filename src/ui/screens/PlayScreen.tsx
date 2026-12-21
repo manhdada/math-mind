@@ -15,8 +15,10 @@ import { MathKeypad } from '../components/MathKeypad'
 import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
 import { Speech } from '../components/Speech'
+import { GeoFigure } from '../components/GeoFigure'
 import { StepText, TokenText } from '../components/StepText'
 import { BuildSteps, WayPanels, type StepMark } from '../components/BuildSteps'
+import { isGeoToken } from '../../math/geometry'
 import { isShapeToken } from '../../math/shapes'
 import { autoBuild, blankCount, givenNumbers, isBlank, lastAnswer, nextBlank } from '../../math/build'
 import type { BuildStep, KeypadConfig } from '../../math/types'
@@ -424,10 +426,12 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
   const eqStatus = finalAnswer !== null && phase === 'answer' ? 'idle' : status
   const shownAnswer = finalAnswer ?? answerText
   const isBug = q.type.startsWith('bug_')
-  const textOptions = isChoiceQ && q.options.some((o) => o.length > 12 && !isShapeToken(o))
-  const shapeOptions = q.options.every(isShapeToken)
-  // Phương án ngắn (số, hình) xếp lưới 2 cột; phương án dài (phép tính, câu chữ) xếp một cột.
-  const shortOptions = !!q.panels || q.options.every((o) => isShapeToken(o) || /^[\d.]+$/.test(o))
+  const isFigure = (o: string) => isShapeToken(o) || isGeoToken(o)
+  const textOptions = isChoiceQ && q.options.some((o) => o.length > 12 && !isFigure(o))
+  const shapeOptions = q.options.every(isFigure)
+  const geoOptions = q.options.every(isGeoToken)
+  // Phương án ngắn (số, hình, Có/Không) xếp lưới 2 cột; phương án dài (phép tính, câu chữ) xếp một cột.
+  const shortOptions = !!q.panels || q.options.every((o) => isFigure(o) || /^[\d.]+$/.test(o) || (q.skill === 'geometry' && o.length <= 12))
   const mm = Math.floor(timeLeft / 60)
   const ss = String(timeLeft % 60).padStart(2, '0')
 
@@ -497,6 +501,13 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
               {c}
             </div>
           ))}
+          {q.figure && (
+            <div className={`figure-row ${q.figure.length > 1 ? 'figure-pair' : ''}`}>
+              {q.figure.map((f, i) => (
+                <GeoFigure key={i} token={f} size={q.figure!.length > 1 ? 96 : 128} />
+              ))}
+            </div>
+          )}
           {q.equation.length > 0 && (
             <Equation tokens={q.equation} layout={q.layout} value={eqValue} status={eqStatus} reveal={shownAnswer} shake={building ? 0 : shake} />
           )}
@@ -529,7 +540,7 @@ export function PlayScreen({ stageId, onExit, onFinish }: Props) {
                       submit(value)
                     }}
                   >
-                    <TokenText text={o} size={44} />
+                    <TokenText text={o} size={geoOptions ? 46 : 44} />
                   </motion.button>
                 )
               })}

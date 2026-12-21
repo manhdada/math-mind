@@ -43,6 +43,17 @@ export function ZoneIcon({ id, size = 64 }: { id: ZoneId; size?: number }) {
           <circle cx="37" cy="44" r="2.5" fill="#ffeaa7" />
         </>
       )}
+      {id === 'kingdom' && (
+        <>
+          <ellipse cx="32" cy="56" rx="28" ry="5" fill="#ffd3e8" />
+          <rect x="14" y="30" width="36" height="24" fill="#fd79a8" stroke="#e84393" strokeWidth="2" />
+          <path d="M10 32 L32 8 L54 32Z" fill="#fdcb6e" stroke="#e17055" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="32" cy="23" r="4" fill="#fff" />
+          <rect x="19" y="37" width="9" height="9" fill="#74b9ff" stroke="#0984e3" strokeWidth="1.5" />
+          <path d="M36 46 L45 46 L40.5 37Z" fill="#55efc4" stroke="#00b894" strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="28" y="46" width="8" height="8" fill="#e84393" />
+        </>
+      )}
       {id === 'tower' && (
         <>
           <rect x="22" y="16" width="20" height="40" fill="#dfe6e9" stroke="#636e72" strokeWidth="2" />

@@ -69,13 +69,14 @@ interface BuildArgs {
   layout?: 'sequence'
   build?: BuildStep[]
   panels?: Method[]
+  figure?: string[]
   xpBonus?: number
 }
 
 let counter = 0
 
 export function build(args: BuildArgs): Question {
-  const key = [args.type, ...(args.context ?? []), args.equation.join(' '), ...(args.answerKind === 'choice' ? args.options : [])].join('|')
+  const key = [args.type, ...(args.figure ?? []), ...(args.context ?? []), args.equation.join(' '), ...(args.answerKind === 'choice' ? args.options : [])].join('|')
   counter = (counter + 1) % 1_000_000
   return {
     id: `${args.type}-${Date.now().toString(36)}-${counter}`,
@@ -96,6 +97,7 @@ export function build(args: BuildArgs): Question {
     ...(args.layout ? { layout: args.layout } : {}),
     ...(args.build ? { build: args.build } : {}),
     ...(args.panels ? { panels: args.panels } : {}),
+    ...(args.figure ? { figure: args.figure } : {}),
   }
 }
 

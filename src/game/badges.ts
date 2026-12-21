@@ -25,6 +25,7 @@ const def = (id: string, color: string, earned: BadgeDef['earned'], progress: Ba
 const completedCount = (s: SaveData) => Object.values(s.stages).filter((r) => r.completed).length
 const forest3Stars = (s: SaveData) => getZone('forest').stages.filter((st) => (s.stages[st.id]?.stars ?? 0) >= 3).length
 const castle3Stars = (s: SaveData) => getZone('castle').stages.filter((st) => (s.stages[st.id]?.stars ?? 0) >= 3).length
+const kingdom3Stars = (s: SaveData) => getZone('kingdom').stages.filter((st) => (s.stages[st.id]?.stars ?? 0) >= 3).length
 
 export const BADGES: BadgeDef[] = [
   def('first_steps', '#feca57', (s) => completedCount(s) >= 1, (s) => [Math.min(1, completedCount(s)), 1]),
@@ -44,6 +45,12 @@ export const BADGES: BadgeDef[] = [
     '#8854d0',
     (s) => castle3Stars(s) === getZone('castle').stages.length,
     (s) => [castle3Stars(s), getZone('castle').stages.length],
+  ),
+  def(
+    'shape_master',
+    '#e84393',
+    (s) => kingdom3Stars(s) === getZone('kingdom').stages.length,
+    (s) => [kingdom3Stars(s), getZone('kingdom').stages.length],
   ),
 ]
 

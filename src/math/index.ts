@@ -2,6 +2,21 @@
 import { vi } from '../content/vi-content'
 import { addSub100, addSub20, chainAdd, compareWays, makeTarget, missingNumber, roundAdjust } from './generators/addsub'
 import type { Generator } from './generators/common'
+import {
+  angleType,
+  area,
+  betterKingdom,
+  bugKingdom,
+  buildKingdom,
+  countShapes,
+  countSides,
+  oddShape,
+  perimeter,
+  shapeName,
+  solidShape,
+  strategyKingdom,
+  symmetry,
+} from './generators/geometry'
 import { deriveNearby, divisionTable, inverseOp, missingFactor, spotWrong, timesTable } from './generators/muldiv'
 import { alternating, growShrink, missingInSeq, nextInSeq, oddOneOut, shapePattern } from './generators/pattern'
 import {
@@ -56,6 +71,19 @@ export const GENERATORS: Record<QuestionType, Generator> = {
   build_castle: buildCastle,
   better_castle: betterCastle,
   bug_castle: bugCastle,
+  shape_name: shapeName,
+  count_sides: countSides,
+  angle_type: angleType,
+  perimeter,
+  symmetry,
+  solid_shape: solidShape,
+  area,
+  odd_shape: oddShape,
+  count_shapes: countShapes,
+  strategy_kingdom: strategyKingdom,
+  build_kingdom: buildKingdom,
+  better_kingdom: betterKingdom,
+  bug_kingdom: bugKingdom,
 }
 
 export const QUESTION_TYPES = Object.keys(GENERATORS) as QuestionType[]
@@ -92,6 +120,19 @@ export const TYPE_SKILL: Record<QuestionType, Skill> = {
   build_castle: 'pattern',
   better_castle: 'pattern',
   bug_castle: 'pattern',
+  shape_name: 'geometry',
+  count_sides: 'geometry',
+  angle_type: 'geometry',
+  perimeter: 'geometry',
+  symmetry: 'geometry',
+  solid_shape: 'geometry',
+  area: 'geometry',
+  odd_shape: 'geometry',
+  count_shapes: 'geometry',
+  strategy_kingdom: 'geometry',
+  build_kingdom: 'geometry',
+  better_kingdom: 'geometry',
+  bug_kingdom: 'geometry',
 }
 
 /** Các dạng bài tư duy giải toán (xen kẽ trong màn chơi thường). */
@@ -108,6 +149,10 @@ export const THINKING_TYPES: QuestionType[] = [
   'build_castle',
   'better_castle',
   'bug_castle',
+  'strategy_kingdom',
+  'build_kingdom',
+  'better_kingdom',
+  'bug_kingdom',
 ]
 
 export function typeName(type: QuestionType): string {
