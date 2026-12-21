@@ -10,7 +10,7 @@ Yêu cầu: Node.js 20 trở lên.
 ```bash
 npm install
 npm run dev        # mở http://localhost:5173
-npm test           # chạy bộ kiểm thử tự động (409 test)
+npm test           # chạy bộ kiểm thử tự động (709+ test)
 ```
 
 Mở trên điện thoại trong cùng mạng Wi-Fi: `npm run dev -- --host`, rồi vào địa chỉ IP máy tính mà Vite in ra.
@@ -78,8 +78,54 @@ thêm tên/hướng dẫn trong `vi-content.ts`, rồi dùng nó trong định n
 - **Trang Tiến độ**: theo kỹ năng và từng dạng bài, huy hiệu, lịch sử 10 lần chơi gần nhất, gợi ý luyện thêm.
 - **Kiểm thử tự động**: bài tư duy được kiểm tra riêng (mọi ô trẻ tự điền đúng, đúng một cách làm đúng, đúng một bước sai, cách nhanh thật sự ít bước hơn); mỗi dạng × mỗi mức độ sinh 400 câu và kiểm tra đáp án, phương án, dữ kiện, từng bước lời giải bằng một bộ tính toán độc lập; ≥300 biến thể; logic sao/XP/huy hiệu/độ khó/lưu trữ.
 
-## Nội dung chờ mở rộng
+## Lộ trình phát triển (Development Roadmap)
 
-- Hang Biến Hóa (phân tích, biến đổi số); Tháp Trí Tuệ.
-- Lồng tiếng đọc đề cho trẻ nhỏ.
-- User testing với 2–3 học sinh tiểu học (chưa thực hiện).
+### 8 khu vực
+
+| # | Khu vực | Chủ đề chính | Tư duy rèn thêm | Lớp | Trạng thái |
+|---|---------|--------------|-----------------|-----|-----------|
+| 1 | Làng Số Học | Cộng trừ | Ước lượng, so sánh | 1–2 | ✅ Xong |
+| 2 | Rừng Phép Nhân | Nhân chia | Tính nhẩm, gộp nhóm | 2–3 | ✅ Xong |
+| 3 | Lâu Đài Logic | Quy luật, dãy số | Phân loại, suy luận | 2–4 | ✅ Xong |
+| 4 | Hang Biến Hóa | Phân số & số thập phân | So sánh, ước lượng phần | 3–5 | 🔲 Dự kiến |
+| 5 | Vương Quốc Hình | Hình học & không gian | Đối xứng, diện tích, chu vi | 2–5 | 🔲 Dự kiến |
+| 6 | Biển Đo Lường | Đơn vị & đo lường | Đổi đơn vị, ước lượng thực tế | 3–5 | 🔲 Dự kiến |
+| 7 | Thung Lũng Dữ Liệu | Biểu đồ & thống kê | Đọc bảng, trung bình, so sánh | 3–5 | 🔲 Dự kiến |
+| 8 | Tháp Trí Tuệ | Giải toán có lời văn | Tổng hợp tất cả kỹ năng | 3–5 | 🔲 Dự kiến |
+
+### Nguyên tắc chung cho mọi khu vực
+
+- **10 màn thường + 2 Boss** (Boss sau màn 5 và màn 10). Độ khó tăng dần theo màn trong khu vực, cộng thêm độ khó thích ứng theo từng trẻ.
+- **Khoảng 40% bài tư duy giải toán** xen kẽ trong màn thường (chọn bước đầu tiên, tự xây lời giải, cách nào nhanh hơn, tìm bước sai), viết riêng cho chủ đề của khu vực. Boss giữ dạng bài tính trộn.
+- Mỗi khu vực vừa có chủ đề riêng vừa rèn thêm một nhóm kỹ năng tư duy (cột "Tư duy rèn thêm"), để trẻ gặp đủ loại tư duy khi đi hết bản đồ.
+- **Tháp Trí Tuệ** là khu vực tổng hợp: mỗi câu có thể cần kiến thức của nhiều khu vực trước.
+- Mỗi câu có ít nhất 2 cách giải, giải thích từng bước theo giọng dẫn dắt, có kiểm thử bằng bộ tính toán độc lập.
+
+### Đã có (tính đến 12/2026)
+
+- 3 khu vực chơi được (1–3), mỗi khu vực 10 màn + 2 Boss.
+- 31 dạng bài: 19 dạng tính toán + 12 bài tư duy giải toán.
+- Giải thích từng bước, "Thử cách khác" tương tác.
+- Âm thanh hiệu ứng tự tạo bằng Web Audio API.
+- PWA cài được, chạy offline, tự cập nhật.
+- 709+ kiểm thử tự động.
+
+### Việc tiếp theo
+
+- [ ] Khu vực 4 — Hang Biến Hóa (phân số & số thập phân)
+- [ ] Khu vực 5 — Vương Quốc Hình
+- [ ] Khu vực 6 — Biển Đo Lường
+- [ ] Khu vực 7 — Thung Lũng Dữ Liệu
+- [ ] Khu vực 8 — Tháp Trí Tuệ (tổng hợp)
+- [ ] Lồng tiếng đọc đề cho trẻ nhỏ
+- [ ] User testing với 2–3 học sinh tiểu học
+
+### Nhật ký phát triển
+
+| Ngày | Thay đổi |
+|------|----------|
+| 2026-12-11 | MVP 1.0: Làng Số Học, Rừng Phép Nhân, PWA, âm thanh Web Audio, 13 dạng bài |
+| 2026-12-11 | Giải thích từng bước nổi đè bàn phím, không kéo dài màn hình |
+| 2026-12-11 | Mở Lâu Đài Logic: 6 dạng bài quy luật, 10 màn + 2 Boss |
+| 2026-12-11 | Thêm 12 bài tư duy giải toán (chọn bước đầu, tự xây lời giải, cách nào nhanh hơn, tìm bước sai), 31 dạng bài, 709 test |
+| 2026-12-21 | Lập lộ trình 8 khu vực, thêm nhật ký phát triển vào README |
